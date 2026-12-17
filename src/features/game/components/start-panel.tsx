@@ -4,7 +4,8 @@ import { Text, View } from 'react-native';
 
 import { Pressable } from '@/components/pressable';
 import { Segmented } from '@/components/segmented';
-import { DIFFICULTIES, DIFFICULTY_ORDER } from '@/features/game/engine/difficulty';
+import { DIFFICULTY_ORDER } from '@/features/game/engine/difficulty';
+import { useStrings } from '@/features/game/i18n/use-strings';
 import type { Difficulty } from '@/features/game/types/game';
 
 type StartPanelProps = {
@@ -33,19 +34,20 @@ export function StartPanel({
   const accentForeground = useThemeColor('accent-foreground');
   const muted = useThemeColor('muted');
   const warning = useThemeColor('warning');
+  const t = useStrings();
 
   return (
     <View className="gap-4 px-5 pb-2">
       <View className="flex-row items-center justify-center gap-6">
         <View className="items-center gap-0.5">
           <Text className="text-xs uppercase tracking-wide text-muted">
-            {ghostBeaten ? 'Your record' : "Олег's record"}
+            {ghostBeaten ? t.play.yourRecord : t.play.authorRecord}
           </Text>
           <Text className="font-rounded text-3xl font-bold text-foreground">{best}</Text>
         </View>
         <View className="h-8 w-px bg-border" />
         <View className="items-center gap-0.5">
-          <Text className="text-xs uppercase tracking-wide text-muted">Coins</Text>
+          <Text className="text-xs uppercase tracking-wide text-muted">{t.play.coins}</Text>
           <View className="flex-row items-center gap-1.5">
             <Ionicons name="ellipse" size={14} color={warning} />
             <Text className="font-rounded text-3xl font-bold text-foreground">{coins}</Text>
@@ -55,7 +57,7 @@ export function StartPanel({
 
       <Segmented
         values={DIFFICULTY_ORDER}
-        labels={DIFFICULTY_ORDER.map((value) => DIFFICULTIES[value].label)}
+        labels={DIFFICULTY_ORDER.map((value) => t.difficulty[value])}
         value={difficulty}
         onChange={onDifficulty}
       />
@@ -64,11 +66,11 @@ export function StartPanel({
         onPress={onStart}
         className="min-h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-accent px-5">
         <Ionicons name="egg-outline" size={20} color={accentForeground} />
-        <Text className="text-lg font-semibold text-accent-foreground">Start catching</Text>
+        <Text className="text-lg font-semibold text-accent-foreground">{t.play.start}</Text>
       </Pressable>
 
       <Text className="text-center text-xs text-muted">
-        Drag anywhere to move the basket · three eggs, three lives
+        {t.play.hint}
       </Text>
     </View>
   );

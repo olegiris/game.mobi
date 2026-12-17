@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { STREAK_VISIBLE, streakMultiplierFor } from '@/features/game/engine/difficulty';
+import { useStrings } from '@/features/game/i18n/use-strings';
 import { durations, easings } from '@/lib/motion';
 
 type StreakProps = {
@@ -26,6 +27,7 @@ type StreakProps = {
 export function Streak({ streak, broken }: StreakProps) {
   const accentForeground = useThemeColor('accent-foreground');
   const danger = useThemeColor('danger');
+  const t = useStrings();
 
   const pop = useSharedValue(1);
   const multiplier = streakMultiplierFor(streak);
@@ -52,7 +54,7 @@ export function Streak({ streak, broken }: StreakProps) {
     return (
       <View className="flex-row items-center gap-1">
         <Ionicons name="close-circle" size={12} color={danger} />
-        <Text className="text-xs font-semibold text-muted">{`${shown} in a row lost`}</Text>
+        <Text className="text-xs font-semibold text-muted">{t.play.streakLost(shown)}</Text>
       </View>
     );
   }
@@ -62,7 +64,7 @@ export function Streak({ streak, broken }: StreakProps) {
       <View className="flex-row items-center gap-1.5 self-start rounded-full bg-accent px-2.5 py-1">
         <Ionicons name="flame" size={12} color={accentForeground} />
         <Text className="text-xs font-bold text-accent-foreground">{`×${multiplier}`}</Text>
-        <Text className="text-xs font-semibold text-accent-foreground">{`${streak} in a row`}</Text>
+        <Text className="text-xs font-semibold text-accent-foreground">{t.play.streakCount(streak)}</Text>
       </View>
     </Animated.View>
   );

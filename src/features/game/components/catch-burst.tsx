@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { useStrings } from '@/features/game/i18n/use-strings';
 import { durations, easings } from '@/lib/motion';
 import type { Catch } from '@/features/game/types/game';
 
@@ -39,6 +40,7 @@ export function CatchBurst({ catch: hit, y }: BurstProps) {
   const accent = useThemeColor('accent');
   const success = useThemeColor('success');
   const danger = useThemeColor('danger');
+  const t = useStrings();
   const tint = {
     plain: foreground,
     golden: accent,
@@ -80,12 +82,12 @@ export function CatchBurst({ catch: hit, y }: BurstProps) {
       <Animated.View className="absolute -left-8 -top-10 w-16 items-center" style={riseStyle}>
         <View className="flex-row items-center gap-0.5">
           <Text className="font-rounded text-xl font-bold" style={{ color: tint }}>
-            {hit.value > 0 ? `+${hit.value}` : 'Ouch'}
+            {hit.value > 0 ? `+${hit.value}` : t.play.ouch}
           </Text>
           {hit.healed ? <Ionicons name="heart" size={12} color={tint} /> : null}
         </View>
         {hit.coins > 0 ? (
-          <Text className="font-rounded text-xs font-bold text-warning">{`+${hit.coins} coin`}</Text>
+          <Text className="font-rounded text-xs font-bold text-warning">{t.play.coinPrize(hit.coins)}</Text>
         ) : null}
       </Animated.View>
     </View>

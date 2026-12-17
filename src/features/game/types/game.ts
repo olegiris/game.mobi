@@ -15,7 +15,6 @@ export interface Run {
 
 /** Theme-independent physics for one difficulty. */
 export interface DifficultySettings {
-  label: string;
   /** Starting fall speed, in arena-heights per second. */
   speed: number;
   /** Basket width as a fraction of arena width. */
@@ -39,6 +38,15 @@ export type EggKind = 'plain' | 'golden' | 'frost' | 'heart' | 'rotten';
 
 /** A basket skin's identity. The colours live in the skin catalog. */
 export type SkinID = 'wicker' | 'ink' | 'moss' | 'ember' | 'shell' | 'yolk';
+
+/**
+ * An egg skin's identity: the shell the plain egg wears. The special eggs (golden, frost,
+ * heart, rotten) never take a skin — their look is what tells the player how to treat them.
+ */
+export type EggSkinID = 'classic' | 'speckled' | 'ink' | 'mint' | 'blossom';
+
+/** The app's language. */
+export type Language = 'en' | 'ru';
 
 /** A falling egg. `id` is stable for its lifetime; positions are arena fractions. */
 export interface Egg {

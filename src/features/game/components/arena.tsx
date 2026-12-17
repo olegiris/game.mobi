@@ -17,7 +17,7 @@ import { Egg } from '@/features/game/components/egg';
 import { Shelf } from '@/features/game/components/shelf';
 import type { usePlayScreen } from '@/features/game/hooks/use-play-screen';
 import { paletteFor } from '@/features/game/engine/skins';
-import type { SkinID } from '@/features/game/types/game';
+import type { EggSkinID, SkinID } from '@/features/game/types/game';
 import { durations } from '@/lib/motion';
 import { FLOOR_Y } from '@/features/game/engine/world';
 import type { Catch, Splash } from '@/features/game/types/game';
@@ -28,6 +28,8 @@ type ArenaProps = {
   splashes: Splash[];
   /** The basket the player has on. */
   skin: SkinID;
+  /** The shell the plain eggs wear. */
+  eggSkin: EggSkinID;
 };
 
 const EGG_SIZE_RATIO = 0.072;
@@ -36,7 +38,7 @@ const EGG_SIZE_RATIO = 0.072;
  * The playing field: everything that moves during a run, plus the drag surface. It fills
  * the screen edge to edge — the game is the screen, not a card on it.
  */
-export function Arena({ game, catches, splashes, skin }: ArenaProps) {
+export function Arena({ game, catches, splashes, skin, eggSkin }: ArenaProps) {
   const { arena, eggSlots, shelfSlots, basketX, basketWidth, basketTop, pointerX, frost } = game;
   const look = paletteFor(skin);
   const eggSize = arena.height * EGG_SIZE_RATIO;
@@ -64,7 +66,7 @@ export function Arena({ game, catches, splashes, skin }: ArenaProps) {
       ))}
 
       {eggSlots.map((slot, i) => (
-        <Egg key={`egg-${i}`} slot={slot} size={eggSize} arenaWidth={arena.width} />
+        <Egg key={`egg-${i}`} slot={slot} size={eggSize} arenaWidth={arena.width} skin={eggSkin} />
       ))}
 
       <Basket

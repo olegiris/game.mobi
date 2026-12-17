@@ -6,6 +6,7 @@ import { Card } from '@/components/card';
 import { Pressable } from '@/components/pressable';
 import { Section } from '@/components/section';
 import { RunRow } from '@/features/game/components/run-row';
+import { useStrings } from '@/features/game/i18n/use-strings';
 import { useGameStore } from '@/features/game/store/game-store';
 import { confirmDelete } from '@/lib/confirm';
 
@@ -23,52 +24,53 @@ export default function ScoresScreen() {
   const muted = useThemeColor('muted');
   const accent = useThemeColor('accent');
   const warning = useThemeColor('warning');
+  const t = useStrings();
 
   return (
     <ScrollView
       className="flex-1 bg-background"
       contentContainerClassName="px-5 pt-safe-offset-2 pb-safe-offset-22 gap-6">
-      <Text className="text-3xl font-bold text-foreground">Scores</Text>
+      <Text className="text-3xl font-bold text-foreground">{t.scores.title}</Text>
 
       <Card>
         <View className="items-center gap-1">
-          <Text className="text-xs uppercase tracking-wide text-muted">Record to beat</Text>
+          <Text className="text-xs uppercase tracking-wide text-muted">{t.scores.recordToBeat}</Text>
           <Text className="font-rounded text-7xl font-bold text-foreground">{best}</Text>
           <Text className="text-sm text-muted">
-            {runs.length === 0 ? 'No runs yet — the field is waiting' : `${runs.length} runs kept`}
+            {runs.length === 0 ? t.scores.noRuns : t.scores.runsKept(runs.length)}
           </Text>
         </View>
         <View className="h-px bg-border" />
         <View className="flex-row items-center justify-center gap-1.5">
           <Ionicons name="egg-outline" size={14} color={accent} />
-          <Text className="text-xs text-muted">Golden eggs count three</Text>
+          <Text className="text-xs text-muted">{t.scores.goldenNote}</Text>
         </View>
       </Card>
 
-      <Section title="Coins">
+      <Section title={t.scores.coinsSection}>
         <Card list>
           <View className="flex-row items-center justify-between gap-3 py-3" style={{ minHeight: 44 }}>
             <View className="flex-row items-center gap-3">
               <Ionicons name="ellipse" size={16} color={warning} />
-              <Text className="text-base text-foreground">In the bank</Text>
+              <Text className="text-base text-foreground">{t.scores.inTheBank}</Text>
             </View>
             <Text className="font-rounded text-lg font-semibold text-foreground">{coins}</Text>
           </View>
           <View className="flex-row items-center justify-between gap-3 py-3" style={{ minHeight: 44 }}>
             <View className="flex-row items-center gap-3">
               <Ionicons name="trending-up-outline" size={16} color={muted} />
-              <Text className="text-base text-foreground">Earned all time</Text>
+              <Text className="text-base text-foreground">{t.scores.earnedAllTime}</Text>
             </View>
             <Text className="font-rounded text-lg font-semibold text-foreground">{coinsEarned}</Text>
           </View>
         </Card>
       </Section>
 
-      <Section title="Recent runs">
+      <Section title={t.scores.recentRuns}>
         {runs.length === 0 ? (
           <Card>
             <Text className="text-center text-base text-muted">
-              Play a run and it lands here.
+              {t.scores.playARun}
             </Text>
           </Card>
         ) : (
@@ -84,15 +86,16 @@ export default function ScoresScreen() {
         <Pressable
           onPress={() =>
             confirmDelete({
-              title: 'Clear the scoreboard?',
-              message: 'Every run goes; the record stays.',
-              confirmLabel: 'Clear',
+              title: t.scores.clearTitle,
+              message: t.scores.clearMessage,
+              confirmLabel: t.scores.clearLabel,
+              cancelLabel: t.common.cancel,
               onConfirm: clearRuns,
             })
           }
           className="flex-row items-center justify-center gap-1.5 py-2">
           <Ionicons name="trash-outline" size={14} color={muted} />
-          <Text className="text-sm text-muted">Clear scoreboard</Text>
+          <Text className="text-sm text-muted">{t.scores.clear}</Text>
         </Pressable>
       ) : null}
     </ScrollView>

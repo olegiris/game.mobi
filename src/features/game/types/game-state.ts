@@ -1,4 +1,4 @@
-import type { Difficulty, Run, SkinID } from '@/features/game/types/game';
+import type { Difficulty, EggSkinID, Language, Run, SkinID } from '@/features/game/types/game';
 
 /** Everything the app remembers between launches: records, preferences, the ghost, the coin bank. */
 export interface GameState {
@@ -21,13 +21,24 @@ export interface GameState {
   ownedSkins: SkinID[];
   /** The basket the run uses. */
   skin: SkinID;
+  /** Egg skins bought. Classic is free and never appears here. */
+  ownedEggs: EggSkinID[];
+  /** The shell the plain eggs wear. */
+  eggSkin: EggSkinID;
+
+  /** The app's language. Defaults to the phone's own language on first launch. */
+  language: Language;
 
   recordRun: (run: Omit<Run, 'id' | 'wasRecord'>) => Run;
   /** Put a run's coins into the bank. */
   earnCoins: (amount: number) => void;
-  /** Buy and wear a skin. Returns false when the bank does not cover it. */
+  /** Buy and wear a basket skin. Returns false when the bank does not cover it. */
   buySkin: (id: SkinID) => boolean;
   setSkin: (id: SkinID) => void;
+  /** Buy and wear an egg skin. Returns false when the bank does not cover it. */
+  buyEggSkin: (id: EggSkinID) => boolean;
+  setEggSkin: (id: EggSkinID) => void;
+  setLanguage: (language: Language) => void;
   setDifficulty: (difficulty: Difficulty) => void;
   setSound: (sound: boolean) => void;
   setHaptics: (haptics: boolean) => void;

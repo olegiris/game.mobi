@@ -2,10 +2,12 @@ import { Image } from 'expo-image';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
+import { eggArtFor } from '@/features/game/engine/egg-skins';
 import { KIND_ORDER } from '@/features/game/engine/eggs';
 import type { EggSlot } from '@/features/game/hooks/use-play-screen';
+import type { EggSkinID } from '@/features/game/types/game';
 
-/** One sprite per egg kind, in KIND_ORDER's order — the slot's `kind` picks the layer. */
+/** One sprite per special egg kind, in KIND_ORDER's order — the slot's `kind` picks the layer. */
 const ART = {
   plain: require('@/assets/images/egg/whole.png'),
   golden: require('@/assets/images/egg/golden.png'),
@@ -21,15 +23,17 @@ type EggProps = {
   /** Rendered egg height in px. */
   size: number;
   arenaWidth: number;
+  /** The shell the plain egg wears. The special eggs always keep their own art. */
+  skin: EggSkinID;
 };
 
 /**
  * One falling egg, driven entirely by shared values so it moves on the UI thread. All
  * five kinds are the same hand-drawn zigzag egg with their own colours and glyph; they
  * are stacked here and switched by the slot's `kind` value, so a change of egg never
- * causes a React render mid-fall.
+ * causes a React render mid-fall. The plain layer carries the player's chosen shell.
  */
-export function Egg({ slot, size, arenaWidth }: EggProps) {
+export function Egg({ slot, size, arenaWidth, skin }: EggProps) {
   const width = Math.min(size * ASPECT, arenaWidth);
 
   const style = useAnimatedStyle(() => ({
@@ -48,14 +52,21 @@ export function Egg({ slot, size, arenaWidth }: EggProps) {
       className="absolute left-0 top-0"
       style={[{ width, height: size }, style]}>
       {KIND_ORDER.map((kind, index) => (
-        <KindLayer key={kind} kind={kind} index={index} slot={slot} width={width} size={size} />
+        <KindLayer
+          key={kind}
+          art={kind === 'plain' ? eggArtFor(skin) : ART[kind]}
+          index={index}
+          slot={slot}
+          width={width}
+          size={size}
+        />
       ))}
     </Animated.View>
   );
 }
 
 type KindLayerProps = {
-  kind: keyof typeof ART;
+  art: number;
   index: number;
   slot: EggSlot;
   width: number;
@@ -63,12 +74,12 @@ type KindLayerProps = {
 };
 
 /** One kind's art, visible only while the slot says it is that kind. */
-function KindLayer({ kind, index, slot, width, size }: KindLayerProps) {
+function KindLayer({ art, index, slot, width, size }: KindLayerProps) {
   const style = useAnimatedStyle(() => ({ opacity: slot.kind.get() === index ? 1 : 0 }));
   return (
     <Animated.View className="absolute inset-0" style={style}>
       <View className="absolute inset-0">
-        <Image source={ART[kind]} style={{ width, height: size }} contentFit="contain" />
+        <Image source={art} style={{ width, height: size }} contentFit="contain" />
       </View>
     </Animated.View>
   );

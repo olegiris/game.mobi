@@ -7,6 +7,7 @@ import { Pressable } from '@/components/pressable';
 
 import { Lives } from '@/features/game/components/lives';
 import { Streak } from '@/features/game/components/streak';
+import { useStrings } from '@/features/game/i18n/use-strings';
 import { durations, easings } from '@/lib/motion';
 
 type HudProps = {
@@ -45,6 +46,7 @@ export function Hud({
   const muted = useThemeColor('muted');
   const success = useThemeColor('success');
   const warning = useThemeColor('warning');
+  const t = useStrings();
 
   useEffect(() => {
     if (score === 0) return;
@@ -71,13 +73,13 @@ export function Hud({
         {frost > 0 ? (
           <View className="flex-row items-center gap-1">
             <Ionicons name="snow" size={12} color={success} />
-            <Text className="text-xs font-semibold text-success">{`frozen ${frost}s`}</Text>
+            <Text className="text-xs font-semibold text-success">{t.play.frozen(frost)}</Text>
           </View>
         ) : null}
         {multiplier > 1 ? (
           <View className="flex-row items-center gap-1">
             <Ionicons name="flash" size={11} color={muted} />
-            <Text className="text-xs font-semibold text-muted">{`×${multiplier.toFixed(1)} speed`}</Text>
+            <Text className="text-xs font-semibold text-muted">{t.play.speed(multiplier.toFixed(1))}</Text>
           </View>
         ) : null}
       </View>
@@ -88,12 +90,12 @@ export function Hud({
             <Ionicons name="ellipse" size={9} color={warning} />
             <Text className="font-rounded text-lg font-semibold text-foreground">{runCoins}</Text>
           </View>
-          <Text className="text-xs uppercase tracking-wide text-muted">Best</Text>
+          <Text className="text-xs uppercase tracking-wide text-muted">{t.play.best}</Text>
           <Text className="font-rounded text-lg font-semibold text-foreground">{best}</Text>
         </View>
         <Pressable
           onPress={onPause}
-          accessibilityLabel="Pause"
+          accessibilityLabel={t.play.pause}
           className="h-11 w-11 items-center justify-center rounded-full bg-surface">
           <Ionicons name="pause" size={18} color={foreground} />
         </Pressable>

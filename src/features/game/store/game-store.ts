@@ -1,9 +1,11 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { DEFAULT_EGG_SKIN, EGG_SKINS } from '@/features/game/engine/egg-skins';
 import { DEFAULT_SKIN, SKINS } from '@/features/game/engine/skins';
 import type { GameState } from '@/features/game/types/game-state';
 import { zustandStorage } from '@/lib/storage';
+import { detectLanguage } from '@/features/game/i18n/detect-language';
 
 /** Runs kept on the scoreboard. The board is a recent tally, not an endless log. */
 const KEEP_RUNS = 40;
@@ -29,6 +31,9 @@ export const useGameStore = create<GameState>()(
       coinsEarned: 0,
       ownedSkins: [],
       skin: DEFAULT_SKIN,
+      ownedEggs: [],
+      eggSkin: DEFAULT_EGG_SKIN,
+      language: detectLanguage(),
 
       recordRun: (run) => {
         const previousBest = get().best;
@@ -71,6 +76,28 @@ export const useGameStore = create<GameState>()(
           state.ownedSkins.includes(skin) || skin === DEFAULT_SKIN ? { skin } : state,
         ),
 
+      buyEggSkin: (id) => {
+        const { coins, ownedEggs } = get();
+        const skin = EGG_SKINS.find((entry) => entry.id === id);
+        if (!skin || ownedEggs.includes(id)) return false;
+        if (coins < skin.price) return false;
+        set((state) => ({
+          coins: state.coins - skin.price,
+          ownedEggs: [...state.ownedEggs, id],
+          eggSkin: id,
+        }));
+        return true;
+      },
+
+      setEggSkin: (eggSkin) =>
+        set((state) =>
+          state.ownedEggs.includes(eggSkin) || eggSkin === DEFAULT_EGG_SKIN
+            ? { eggSkin }
+            : state,
+        ),
+
+      setLanguage: (language) => set({ language }),
+
       setDifficulty: (difficulty) => set({ difficulty }),
       setSound: (sound) => set({ sound }),
       setHaptics: (haptics) => set({ haptics }),
@@ -95,6 +122,9 @@ export const useGameStore = create<GameState>()(
         coinsEarned,
         ownedSkins,
         skin,
+        ownedEggs,
+        eggSkin,
+        language,
       }) => ({
         runs,
         best,
@@ -106,6 +136,9 @@ export const useGameStore = create<GameState>()(
         coinsEarned,
         ownedSkins,
         skin,
+        ownedEggs,
+        eggSkin,
+        language,
       }),
     },
   ),

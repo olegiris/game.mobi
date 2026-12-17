@@ -9,6 +9,8 @@ import {
 import type { Href } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
+import { useStrings } from '@/features/game/i18n/use-strings';
+
 // The typed-route union is generated when the app next boots; the casts keep this file
 // type-checking against a stale .expo/types/router.d.ts between route changes.
 const SCORES: Href = '/scores' as Href;
@@ -16,22 +18,23 @@ const SHOP: Href = '/shop' as Href;
 const RULES: Href = '/rules' as Href;
 
 export default function AppTabs() {
+  const t = useStrings();
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="play" href="/" asChild>
-            <TabButton>Play</TabButton>
+            <TabButton>{t.tabs.play}</TabButton>
           </TabTrigger>
           <TabTrigger name="scores" href={SCORES} asChild>
-            <TabButton>Scores</TabButton>
+            <TabButton>{t.tabs.scores}</TabButton>
           </TabTrigger>
           <TabTrigger name="shop" href={SHOP} asChild>
-            <TabButton>Shop</TabButton>
+            <TabButton>{t.tabs.shop}</TabButton>
           </TabTrigger>
           <TabTrigger name="rules" href={RULES} asChild>
-            <TabButton>Rules</TabButton>
+            <TabButton>{t.tabs.rules}</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>

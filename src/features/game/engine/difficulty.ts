@@ -9,21 +9,18 @@ import type { Difficulty, DifficultySettings } from '@/features/game/types/game'
  */
 export const DIFFICULTIES: Record<Difficulty, DifficultySettings> = {
   easy: {
-    label: 'Easy',
     speed: 0.3,
     basketWidth: 0.3,
     shelfRate: 0.1,
     climbEvery: 12,
   },
   medium: {
-    label: 'Medium',
     speed: 0.42,
     basketWidth: 0.225,
     shelfRate: 0.2,
     climbEvery: 10,
   },
   hard: {
-    label: 'Hard',
     speed: 0.55,
     basketWidth: 0.16,
     shelfRate: 0.3,

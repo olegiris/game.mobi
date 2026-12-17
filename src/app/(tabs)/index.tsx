@@ -22,6 +22,7 @@ export default function PlayScreen() {
   const soundOn = useGameStore((state) => state.sound);
   const setSound = useGameStore((state) => state.setSound);
   const skin = useGameStore((state) => state.skin);
+  const eggSkin = useGameStore((state) => state.eggSkin);
   const bankCoins = useGameStore((state) => state.coins);
   const focused = useIsFocused();
 
@@ -44,7 +45,7 @@ export default function PlayScreen() {
           game.setArena({ width, height });
         }}>
         {game.arena.width > 0 ? (
-          <Arena game={game} catches={catches} splashes={splashes} skin={skin} />
+          <Arena game={game} catches={catches} splashes={splashes} skin={skin} eggSkin={eggSkin} />
         ) : null}
 
         {phase === 'playing' || phase === 'paused' ? (

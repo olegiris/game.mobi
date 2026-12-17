@@ -1,0 +1,172 @@
+/**
+ * Every word the app says, in English. This file is the shape of the dictionary: `ru.ts`
+ * is typed against it, so a string added here cannot be forgotten in translation — the
+ * compiler names it.
+ */
+export const en = {
+  tabs: {
+    play: 'Play',
+    scores: 'Scores',
+    shop: 'Shop',
+    rules: 'Rules',
+  },
+  difficulty: {
+    easy: 'Easy',
+    medium: 'Medium',
+    hard: 'Hard',
+  },
+  play: {
+    yourRecord: 'Your record',
+    authorRecord: "Олег's record",
+    coins: 'Coins',
+    start: 'Start catching',
+    hint: 'Drag anywhere to move the basket · three eggs, three lives',
+    best: 'Best',
+    pause: 'Pause',
+    frozen: (seconds: number) => `frozen ${seconds}s`,
+    speed: (multiplier: string) => `×${multiplier} speed`,
+    streakCount: (count: number) => `${count} in a row`,
+    streakLost: (count: number) => `${count} in a row lost`,
+    ouch: 'Ouch',
+    coinPrize: (coins: number) => `+${coins} coins`,
+    points: (score: number) => (score === 1 ? '1 point' : `${score} points`),
+  },
+  end: {
+    newRecord: 'A new record',
+    over: 'Run over',
+    yourBestYet: 'Your best yet',
+    best: (best: number) => `Best ${best}`,
+    coins: (coins: number) => `+${coins} coins`,
+    longestStreak: (streak: number) => `Longest streak ${streak}`,
+    again: 'Play again',
+    done: 'Done',
+  },
+  pause: {
+    title: 'Paused',
+    keepGoing: 'Keep going',
+    sound: 'Sound',
+    endRun: 'End run',
+    confirmTitle: 'End this run?',
+    confirmMessage: 'The run ends here. Your score and coins still count.',
+    confirmLabel: 'End run',
+  },
+  scores: {
+    title: 'Scores',
+    recordToBeat: 'Record to beat',
+    noRuns: 'No runs yet — the field is waiting',
+    runsKept: (count: number) => `${count} runs kept`,
+    goldenNote: 'Golden eggs count three',
+    coinsSection: 'Coins',
+    inTheBank: 'In the bank',
+    earnedAllTime: 'Earned all time',
+    recentRuns: 'Recent runs',
+    playARun: 'Play a run and it lands here.',
+    clear: 'Clear scoreboard',
+    clearTitle: 'Clear the scoreboard?',
+    clearMessage: 'Every run goes; the record stays.',
+    clearLabel: 'Clear',
+  },
+  shop: {
+    title: 'Basket shop',
+    baskets: 'Baskets',
+    eggs: 'Eggs',
+    owned: 'Owned',
+    wearingIt: 'Wearing it',
+    wearIt: 'Wear it',
+    buyFor: (price: number) => `Buy for ${price}`,
+    coinPrice: (price: number) => `${price} coins`,
+    short: (missing: number) => `${missing} coins short — catch a few more eggs.`,
+    whereCoins: 'Where coins come from',
+    howCatch: 'Every egg you catch pays coins.',
+    howStreak: 'Your streak multiplies the coins too.',
+    howKinds: 'Golden eggs pay five; frost and hearts pay three.',
+    howRotten: 'Catching a rotten egg pays nothing.',
+    footer: 'Coins are earned by playing, not bought: everything in this shop is reachable.',
+  },
+  baskets: {
+    wicker: { name: 'Wicker', blurb: 'The original woven basket, gold rim and all.' },
+    ink: { name: 'Midnight Ink', blurb: 'Lacquered near-black with a thin ivory rim.' },
+    moss: { name: 'Moss', blurb: 'Green felt and a brassy rim, like a garden seat.' },
+    ember: { name: 'Ember', blurb: 'Rust and red, still warm from the fire.' },
+    shell: { name: 'Eggshell', blurb: 'Pale porcelain and pearl, for the patient.' },
+    yolk: { name: 'Golden Yolk', blurb: 'Solid gold. Pure showing off.' },
+  },
+  eggSkins: {
+    classic: { name: 'Classic', blurb: 'The original cream shell, black ink zigzags.' },
+    speckled: { name: 'Speckled', blurb: 'Sandy shell freckled with grain.' },
+    ink: { name: 'Black Ink', blurb: 'Near-black shell, bone-white zigzags.' },
+    mint: { name: 'Mint', blurb: 'Pale green with a forest outline.' },
+    blossom: { name: 'Blossom', blurb: 'Rose shell, plum ink. For the show-offs.' },
+  },
+  rules: {
+    title: 'How to play',
+    entries: {
+      drag: {
+        title: 'Drag anywhere',
+        body: 'The basket follows your finger across the field. You never have to land on it.',
+      },
+      lives: {
+        title: 'Three eggs, three lives',
+        body: 'Every egg that hits the ground costs one. The third is the last.',
+      },
+      speed: {
+        title: 'It gets faster',
+        body: 'Every ten points speeds the eggs up, a step at a time, until the cap.',
+      },
+      shelves: {
+        title: 'Shelves are a gift',
+        body: 'Eggs bounce off the planks — plenty of time to slide under and catch.',
+      },
+      golden: {
+        title: 'Golden eggs count three',
+        body: 'Gold is worth three points and five coins, and its catch blooms amber. Worth the reach.',
+      },
+      coins: {
+        title: 'Every egg pays coins',
+        body: 'Coins go into the bank when the run ends, and the shop spends them on baskets and eggs. Your streak multiplies the coins as well as the points.',
+      },
+      frost: {
+        title: 'Frost slows everything',
+        body: 'The pale blue egg freezes every egg on the field for five seconds. The HUD counts it down.',
+      },
+      heart: {
+        title: 'Hearts give a life back',
+        body: 'The coral egg with the white heart restores one of your three lives. It cannot go above three.',
+      },
+      rotten: {
+        title: 'Never catch a rotten egg',
+        body: 'The olive egg with the rot blotches costs you a life AND your streak. Let it fall — a rotten egg on the floor costs nothing.',
+      },
+      streak: {
+        title: 'Streaks pay more',
+        body: 'Catch eggs in a row without dropping one and the multiplier climbs — ×2 at three, up to ×5 at twelve. A single miss takes it all back to the start.',
+      },
+    },
+    feel: 'Feel',
+    sound: 'Sound',
+    soundNote: 'Catch, miss and the final shell',
+    haptics: 'Haptics',
+    hapticsNote: 'A tap on every catch',
+    scoreboard: 'Scoreboard',
+    clearScoreboard: 'Clear scoreboard',
+    nothingToClear: 'Nothing to clear yet',
+    runsKept: (count: number) => `${count} runs kept`,
+    clearTitle: 'Clear the scoreboard?',
+    clearMessage: 'Every run goes; the record stays.',
+    clearLabel: 'Clear',
+    language: 'Language',
+    languageNote: 'The app in your language',
+    footer:
+      'A port of Catch the Egg, the little pygame game in this repository — same rules, same record to beat (174, set by its author), now on the phone.',
+  },
+  common: {
+    cancel: 'Cancel',
+  },
+  language: {
+    english: 'English',
+    russian: 'Русский',
+    section: 'Language',
+  },
+};
+
+export type Dictionary = typeof en;

@@ -8,6 +8,8 @@ type ConfirmDeleteOptions = {
   message?: string;
   /** Label for the destructive button (default "Delete"). */
   confirmLabel?: string;
+  /** Label for the dismiss button, in the app's language. */
+  cancelLabel?: string;
   /** Runs ONLY if the user confirms. */
   onConfirm: () => void;
 };
@@ -15,14 +17,20 @@ type ConfirmDeleteOptions = {
 /**
  * Confirm before a destructive action. EVERY delete / remove / clear MUST go through this —
  * never delete directly on tap. Shows the native confirm dialog with a red destructive
- * button + Cancel, plus a warning haptic.
+ * button + Cancel, plus a warning haptic. Callers pass the labels already translated.
  *
  *   onPress={() => confirmDelete({ title: 'Delete workout?', onConfirm: () => removeWorkout(id) })}
  */
-export function confirmDelete({ title = 'Delete?', message, confirmLabel = 'Delete', onConfirm }: ConfirmDeleteOptions): void {
+export function confirmDelete({
+  title = 'Delete?',
+  message,
+  confirmLabel = 'Delete',
+  cancelLabel = 'Cancel',
+  onConfirm,
+}: ConfirmDeleteOptions): void {
   Presets.System.notificationWarning();
   Alert.alert(title, message, [
-    { text: 'Cancel', style: 'cancel' },
+    { text: cancelLabel, style: 'cancel' },
     { text: confirmLabel, style: 'destructive', onPress: onConfirm },
   ]);
 }
