@@ -1,35 +1,38 @@
-# Ловец Яиц - Android игра
+# Newly app
 
-Мобильная игра для Android, созданная с помощью Python и Kivy.
+A native-feeling Expo (React Native) app built with the newly design system:
+**HeroUI Native** components, **Uniwind** (Tailwind v4) styling, a locked **design
+token** set, and **Zustand + MMKV** for local-first state.
 
-## 📱 Функции
-- Простая и увлекательная игровая механика
-- 3 уровня сложности
-- Система рекордов
-- Визуальные эффекты
-- Адаптивный дизайн для мобильных устройств
+## Get started
 
-## 🚀 Автоматическая сборка
-
-При каждом коммите в ветку `main` GitHub Actions автоматически собирает APK.
-
-### 📥 Скачать APK
-1. Перейдите во вкладку **Actions**
-2. Выберите последний успешный запуск
-3. Скачайте артефакт `catchball-apk`
-
-## 🔧 Ручная сборка
-
-### Требования:
-- Linux или WSL
-- Python 3.9
-- Buildozer
-
-### Команды:
 ```bash
-# Установка Buildozer
-pip3 install buildozer
+bun install
+bun run ios       # or: bun run android / bun run web
+```
 
-# Сборка APK
+## Where things live
 
-buildozer android debug
+```
+src/
+├── app/              Expo Router routes — every .tsx here is a screen
+├── components/       Scaffold primitives (Section, Card, ListRow, Segmented, …)
+├── features/<f>/     Domain modules: components/ hooks/ store/ utils/ types/
+├── hooks/            Cross-feature hooks
+├── lib/              motion.ts · confirm.ts · storage.ts · cn.ts
+└── constants/        theme.ts (native fallback palette)
+design/               DESIGN.md + dials.json — the locked visual identity
+```
+
+The app's look is driven by the tokens in `src/global.css` and the dials in
+`design/dials.json` — change the look by editing tokens, never one screen at a time.
+
+## Checks
+
+```bash
+bun run typecheck     # TypeScript
+bun run lint:slop     # design-system lint (tokens only, primitives, motion rules)
+```
+
+Newly's agent brings its own coding rules. Add notes of your own for it in `AGENTS.md`,
+below the Newly note.
