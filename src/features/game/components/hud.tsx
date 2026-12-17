@@ -1,0 +1,72 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useThemeColor } from 'heroui-native';
+import { Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import { useEffect } from 'react';
+import { Pressable } from '@/components/pressable';
+
+import { Lives } from '@/features/game/components/lives';
+import { durations, easings } from '@/lib/motion';
+
+type HudProps = {
+  score: number;
+  lives: number;
+  multiplier: number;
+  best: number;
+  onPause: () => void;
+};
+
+/**
+ * The run's heads-up display, floating on the field: lives and score at the left (score in
+ * fat rounded numerals — the game's voice), the record and a pause button at the right.
+ * The score stamps down whenever it changes.
+ */
+export function Hud({ score, lives, multiplier, best, onPause }: HudProps) {
+  const stamp = useSharedValue(1);
+  const foreground = useThemeColor('foreground');
+  const muted = useThemeColor('muted');
+
+  useEffect(() => {
+    if (score === 0) return;
+    stamp.set(
+      withSequence(
+        withTiming(1.16, { duration: durations.fast, easing: easings.enter }),
+        withTiming(1, { duration: durations.base, easing: easings.enter }),
+      ),
+    );
+  }, [score, stamp]);
+
+  const scoreStyle = useAnimatedStyle(() => ({ transform: [{ scale: stamp.get() }] }));
+
+  return (
+    <View className="absolute inset-x-0 top-0 flex-row items-start justify-between px-5 pt-safe-offset-2">
+      <View className="gap-2">
+        <Lives lives={lives} total={3} />
+        <Animated.Text
+          className="font-rounded text-5xl font-bold text-foreground"
+          style={scoreStyle}>
+          {score}
+        </Animated.Text>
+        {multiplier > 1 ? (
+          <View className="flex-row items-center gap-1">
+            <Ionicons name="flash" size={12} color={muted} />
+            <Text className="text-xs font-semibold text-muted">{`×${multiplier.toFixed(1)} speed`}</Text>
+          </View>
+        ) : null}
+      </View>
+
+      <View className="flex-row items-center gap-3">
+        <View className="items-end gap-0.5">
+          <Text className="text-xs uppercase tracking-wide text-muted">Best</Text>
+          <Text className="font-rounded text-lg font-semibold text-foreground">{best}</Text>
+        </View>
+        <Pressable
+          onPress={onPause}
+          accessibilityLabel="Pause"
+          className="h-11 w-11 items-center justify-center rounded-full bg-surface">
+          <Ionicons name="pause" size={18} color={foreground} />
+        </Pressable>
+      </View>
+    </View>
+  );
+}

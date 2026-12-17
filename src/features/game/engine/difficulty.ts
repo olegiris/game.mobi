@@ -1,0 +1,67 @@
+import type { Difficulty, DifficultySettings } from '@/features/game/types/game';
+
+/**
+ * The three difficulties from the original game (Легкий / Средний / Сложный). The pygame
+ * version expressed these as screen-relative pixel speeds and a per-frame spawn chance;
+ * here they are seconds-based so the game plays identically at any frame rate.
+ *
+ * Speeds are in arena-heights per second, so "medium" crosses the screen in about 2s.
+ */
+export const DIFFICULTIES: Record<Difficulty, DifficultySettings> = {
+  easy: {
+    label: 'Easy',
+    speed: 0.34,
+    basketWidth: 0.3,
+    shelfRate: 0.1,
+    climbEvery: 12,
+  },
+  medium: {
+    label: 'Medium',
+    speed: 0.47,
+    basketWidth: 0.225,
+    shelfRate: 0.2,
+    climbEvery: 10,
+  },
+  hard: {
+    label: 'Hard',
+    speed: 0.63,
+    basketWidth: 0.16,
+    shelfRate: 0.3,
+    climbEvery: 8,
+  },
+};
+
+export const DIFFICULTY_ORDER: readonly Difficulty[] = ['easy', 'medium', 'hard'];
+
+/** Every finished run starts with three lives, as it always has. */
+export const STARTING_LIVES = 3;
+
+/** Speed multiplier gained per `climbEvery` points, matching the original's ×1.1 steps. */
+export const SPEED_STEP = 0.1;
+
+/** Hard cap on the multiplier, so a great run still has a shape. */
+export const MAX_MULTIPLIER = 2.2;
+
+/** Eggs on screen at once, and the pause between spawns (seconds). */
+export const MAX_EGGS = 3;
+export const SPAWN_GAP = 0.55;
+
+/** Shelves on screen at once. */
+export const MAX_SHELVES = 4;
+
+/** A golden egg appears on roughly this share of spawns. */
+export const GOLDEN_CHANCE = 0.12;
+export const GOLDEN_VALUE = 3;
+
+/** Bounce restitution off a shelf, and horizontal friction, from the original. */
+export const BOUNCE = 0.7;
+export const FRICTION = 0.98;
+
+/** How much the basket lags the finger (0 = instant, 1 = frozen), for a weighted feel. */
+export const BASKET_EASE = 0.34;
+
+/** Points to multiplier, e.g. 23 points on medium → 1 + 2×0.1 = 1.2. */
+export function multiplierFor(score: number, settings: DifficultySettings): number {
+  const steps = Math.floor(score / settings.climbEvery);
+  return Math.min(MAX_MULTIPLIER, 1 + steps * SPEED_STEP);
+}
