@@ -32,7 +32,9 @@ export default function PlayScreen() {
   }, [focused, pause]);
 
   return (
-    <View className="flex-1 bg-background">
+    // The field stops above the floating tab bar: a catch zone hidden behind glass is a
+    // missed egg the player could not have reached.
+    <View className="flex-1 bg-background pb-safe-offset-22">
       <View
         className="flex-1"
         onLayout={(event) => {

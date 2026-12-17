@@ -49,7 +49,7 @@ export function EndPanel({ score, record, best, difficulty, onAgain, onDone }: E
   }));
 
   return (
-    <View className="gap-4 px-5 pb-safe-offset-22">
+    <View className="gap-4 px-5 pb-2">
       <View className="items-center gap-1">
         <Text className="text-sm text-muted">
           {record ? 'A new record' : 'Run over'}

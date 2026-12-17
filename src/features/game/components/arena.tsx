@@ -8,6 +8,7 @@ import { CatchBurst } from '@/features/game/components/catch-burst';
 import { Egg } from '@/features/game/components/egg';
 import { Shelf } from '@/features/game/components/shelf';
 import type { usePlayScreen } from '@/features/game/hooks/use-play-screen';
+import { FLOOR_Y } from '@/features/game/engine/world';
 import type { Catch, Splash } from '@/features/game/types/game';
 
 type ArenaProps = {
@@ -62,7 +63,7 @@ export function Arena({ game, catches, splashes }: ArenaProps) {
       ))}
 
       {splashes.map((splash) => (
-        <Splash key={splash.id} splash={splash} floor={arena.height} color={danger} />
+        <Splash key={splash.id} splash={splash} floor={FLOOR_Y * arena.height} color={danger} />
       ))}
 
       <GestureDetector gesture={drag}>

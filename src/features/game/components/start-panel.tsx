@@ -25,7 +25,7 @@ export function StartPanel({ difficulty, onDifficulty, best, ghostBeaten, onStar
   const muted = useThemeColor('muted');
 
   return (
-    <View className="gap-4 px-5 pb-safe-offset-22">
+    <View className="gap-4 px-5 pb-2">
       <View className="items-center gap-1">
         <Text className="text-sm text-muted">
           {ghostBeaten ? 'Your record to beat' : "Олег's record to beat"}

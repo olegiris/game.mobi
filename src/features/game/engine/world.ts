@@ -29,15 +29,20 @@ export interface TickEvents {
   ended: boolean;
 }
 
-/** Basket's vertical centre, in arena heights — low, over the home indicator. */
-export const BASKET_Y = 0.84;
+/**
+ * Basket's vertical centre and the line an egg has missed at, in arena heights. Both sit
+ * above the floating tab bar: the catch zone has to be visible, and an egg must not slide
+ * away behind the glass before it counts as lost.
+ */
+export const BASKET_Y = 0.8;
+export const FLOOR_Y = 0.88;
 
 /** Egg height as a share of arena height (the sprite is 549×512, so slightly wide). */
 const EGG_HEIGHT = 0.072;
 const EGG_ASPECT = 549 / 512;
 
 /** Gravity, in arena-heights per second². Eggs reach their top speed almost at once. */
-const GRAVITY = 1.9;
+const GRAVITY = 1.2;
 
 /**
  * Units, all in px: an egg's `x`/`y` is its CENTRE, `vx` is a share of arena width per
@@ -108,7 +113,8 @@ export class GameWorld {
     this.running = true;
     this.ended = false;
     this.nextID = 1;
-    this.spawnTimer = SPAWN_GAP;
+    // A beat before the first egg, so the run begins with the field, not a scramble.
+    this.spawnTimer = 0.9;
     this.shelfTimer = 0.6;
     this.basketX = arena.width / 2;
     this.targetX = arena.width / 2;
@@ -165,7 +171,6 @@ export class GameWorld {
     const width = eggWidth(arena);
     const basketTop = BASKET_Y * arena.height;
     const basketHalf = this.basketHalfWidth(arena);
-    const floor = arena.height + height;
     const topSpeed = ((this.settings.speed * this.multiplier) / 0.94) * arena.height;
 
     const kept: Egg[] = [];
@@ -211,7 +216,7 @@ export class GameWorld {
         continue;
       }
 
-      if (bottom > floor) {
+      if (bottom > FLOOR_Y * arena.height) {
         this.lives -= 1;
         events.splashes.push({ id: this.nextID++, x });
         this.spawnTimer = SPAWN_GAP;

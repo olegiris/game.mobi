@@ -10,21 +10,21 @@ import type { Difficulty, DifficultySettings } from '@/features/game/types/game'
 export const DIFFICULTIES: Record<Difficulty, DifficultySettings> = {
   easy: {
     label: 'Easy',
-    speed: 0.34,
+    speed: 0.3,
     basketWidth: 0.3,
     shelfRate: 0.1,
     climbEvery: 12,
   },
   medium: {
     label: 'Medium',
-    speed: 0.47,
+    speed: 0.42,
     basketWidth: 0.225,
     shelfRate: 0.2,
     climbEvery: 10,
   },
   hard: {
     label: 'Hard',
-    speed: 0.63,
+    speed: 0.55,
     basketWidth: 0.16,
     shelfRate: 0.3,
     climbEvery: 8,
@@ -42,9 +42,11 @@ export const SPEED_STEP = 0.1;
 /** Hard cap on the multiplier, so a great run still has a shape. */
 export const MAX_MULTIPLIER = 2.2;
 
-/** Eggs on screen at once, and the pause between spawns (seconds). */
-export const MAX_EGGS = 3;
-export const SPAWN_GAP = 0.55;
+/** Eggs on screen at once, and the pause between spawns (seconds). A phone is not a
+ *  desktop window: two eggs at a time, spaced far enough that a miss is a single mistake
+ *  you can answer, not three at once. */
+export const MAX_EGGS = 2;
+export const SPAWN_GAP = 1.8;
 
 /** Shelves on screen at once. */
 export const MAX_SHELVES = 4;
