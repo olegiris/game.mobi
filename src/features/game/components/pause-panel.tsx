@@ -41,7 +41,7 @@ export function PausePanel({ onResume, onQuit, soundOn, onSound }: PausePanelPro
             onPress={() =>
               confirmDelete({
                 title: 'End this run?',
-                message: 'The score is lost — the record stays as it is.',
+                message: 'The run ends here. Your score and coins still count.',
                 confirmLabel: 'End run',
                 onConfirm: onQuit,
               })

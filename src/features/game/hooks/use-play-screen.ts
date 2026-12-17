@@ -302,6 +302,18 @@ export function usePlayScreen() {
     frame.current = requestAnimationFrame((time) => loopRef.current(time));
   };
 
+  // Ending a run from the pause sheet is still a run: it pays its coins and shows the
+  // result card, rather than throwing away what was earned.
+  const endRun = () => {
+    const game = world.current;
+    if (!game) {
+      quit();
+      return;
+    }
+    phaseRef.current = 'paused';
+    finish(game.score, game.bestStreak, game.coins);
+  };
+
   const quit = () => {
     stopLoop();
     world.current = null;
@@ -354,6 +366,7 @@ export function usePlayScreen() {
     start,
     pause,
     resume,
+    endRun,
     quit,
   };
 }

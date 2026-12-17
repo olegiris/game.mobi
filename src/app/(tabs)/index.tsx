@@ -62,7 +62,7 @@ export default function PlayScreen() {
         ) : null}
 
         {phase === 'paused' ? (
-          <PausePanel onResume={game.resume} onQuit={game.quit} soundOn={soundOn} onSound={setSound} />
+          <PausePanel onResume={game.resume} onQuit={game.endRun} soundOn={soundOn} onSound={setSound} />
         ) : null}
       </View>
 

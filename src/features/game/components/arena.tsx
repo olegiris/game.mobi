@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useThemeColor } from 'heroui-native';
+import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -99,16 +100,27 @@ function BasketGlow({
   top: number;
   color: string;
 }) {
-  const GLOW_WIDTH = 190;
+  const WIDTH = 230;
+  const HEIGHT = 150;
   const style = useAnimatedStyle(() => ({
-    transform: [{ translateX: x.get() - GLOW_WIDTH / 2 }],
+    transform: [{ translateX: x.get() - WIDTH / 2 }],
   }));
   return (
     <Animated.View
       pointerEvents="none"
-      className="absolute left-0 h-32 rounded-full"
-      style={[{ top: top - 28, width: GLOW_WIDTH, backgroundColor: color }, style]}
-    />
+      className="absolute left-0"
+      style={[{ top: top - 52, width: WIDTH, height: HEIGHT }, style]}>
+      <Svg width={WIDTH} height={HEIGHT}>
+        <Defs>
+          <RadialGradient id="basketGlow" cx="50%" cy="50%" r="50%">
+            <Stop offset="0%" stopColor={color} stopOpacity={0.34} />
+            <Stop offset="45%" stopColor={color} stopOpacity={0.16} />
+            <Stop offset="100%" stopColor={color} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Ellipse cx={WIDTH / 2} cy={HEIGHT / 2} rx={WIDTH / 2} ry={HEIGHT / 2} fill="url(#basketGlow)" />
+      </Svg>
+    </Animated.View>
   );
 }
 
