@@ -1,6 +1,6 @@
-import { useCallback } from 'react';
+import { useEffect } from 'react';
 import { View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useIsFocused } from 'expo-router';
 
 import { Arena } from '@/features/game/components/arena';
 import { EndPanel } from '@/features/game/components/end-panel';
@@ -21,13 +21,15 @@ export default function PlayScreen() {
   const { phase, result, catches, splashes, pause } = game;
   const soundOn = useGameStore((state) => state.sound);
   const setSound = useGameStore((state) => state.setSound);
+  const focused = useIsFocused();
 
   // Leaving the tab mid-run pauses it, so the game never plays behind another screen.
-  useFocusEffect(
-    useCallback(() => {
-      return () => pause();
-    }, [pause]),
-  );
+  // Keyed on the focus FLAG, not on a focus effect: a focus effect's cleanup also runs
+  // when the screen simply re-renders, which paused the run the moment it started.
+  useEffect(() => {
+    if (focused) return;
+    pause();
+  }, [focused, pause]);
 
   return (
     <View className="flex-1 bg-background">
