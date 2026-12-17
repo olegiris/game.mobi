@@ -3,10 +3,10 @@ import '@/global.css';
 import Constants from 'expo-constants';
 import { DarkTheme, DefaultTheme, Slot, ThemeProvider } from 'expo-router';
 import { HeroUINativeProvider } from 'heroui-native';
-import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Newly } from '@newly/sdk-react-native';
+import { Uniwind } from 'uniwind';
 
 import { ThemeSwitchHost } from '@/components/theme-switch-host';
 import { hideExpoDeveloperUi } from '@/lib/dev-menu';
@@ -46,6 +46,11 @@ const analytics = generated.ingestKey
       sampling: analyticsExtra.newlyAnalyticsSamplingRate,
     };
 
+// The game lives on its oxblood night field: this app is always dark, whatever the phone
+// is set to. The light tokens still exist (they are what the same game looks like under a
+// paper lamp) but nothing switches to them.
+Uniwind.setTheme('dark');
+
 const newlyIngestKey = typeof analytics.ingestKey === 'string' ? analytics.ingestKey : '';
 const newlyApiUrl = typeof analytics.apiUrl === 'string' ? analytics.apiUrl : '';
 const newlyAnalyticsSampling = typeof analytics.sampling === 'number' ? analytics.sampling : undefined;
@@ -74,12 +79,11 @@ if (analytics.enabled !== false && newlyIngestKey && newlyApiUrl) {
 // pre-baked into the scaffold (along with MMKV for persistence and Skia for charts) so the
 // native module set is fixed up front and screen work hot-reloads without a native rebuild.
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardProvider>
         <HeroUINativeProvider>
-          <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+          <ThemeProvider value={DarkTheme}>
             {/* ThemeSwitchHost is always mounted (zero cost when unused) so any theme
                 toggle switches via useThemeSwitch() and the circular reveal plays. */}
             <ThemeSwitchHost>

@@ -1,12 +1,10 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useThemeColor } from 'heroui-native';
-import { useColorScheme } from 'react-native';
-
-import { Colors } from '@/constants/theme';
 
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
+  // The tab bar reads the SAME tokens as every screen, so it can never drift to the
+  // scaffold's neutral palette.
+  const background = useThemeColor('background');
   // The selected tab tint tracks the brand ACCENT token (icon + label) — never the iOS
   // default blue, so the native tab bar matches the app's design tokens.
   const accent = useThemeColor('accent');
@@ -27,7 +25,7 @@ export default function AppTabs() {
   // whole design system rests on: the utility classes are the ONE inset mechanism, and a
   // screen lays out the same on iOS and Android.
   return (
-    <NativeTabs backgroundColor={colors.background} tintColor={accent}>
+    <NativeTabs backgroundColor={background} tintColor={accent}>
       <NativeTabs.Trigger name="index" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />

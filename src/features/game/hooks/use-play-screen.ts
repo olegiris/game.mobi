@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { type SharedValue, useSharedValue } from 'react-native-reanimated';
 import { Presets } from 'react-native-pulsar';
 
-import { STARTING_LIVES } from '@/features/game/engine/difficulty';
+import { DIFFICULTIES, STARTING_LIVES } from '@/features/game/engine/difficulty';
 import { BASKET_Y, GameWorld } from '@/features/game/engine/world';
 import { useGameSound } from '@/features/game/hooks/use-game-sound';
 import { useGameStore } from '@/features/game/store/game-store';
@@ -259,6 +259,12 @@ export function usePlayScreen() {
   const setArena = (next: { width: number; height: number }) => {
     arenaRef.current = next;
     setArenaState(next);
+    // Before the first run the basket has no world to sit in: park it centred so the idle
+    // field shows it waiting rather than jammed against the left edge.
+    if (world.current) return;
+    const settings = DIFFICULTIES[storeRef.current.difficulty];
+    basketX.set(next.width / 2);
+    basketWidth.set(next.width * settings.basketWidth);
   };
 
   useEffect(() => () => stopLoop(), []);
