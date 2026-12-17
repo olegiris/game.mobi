@@ -28,6 +28,18 @@ export interface DifficultySettings {
 
 export type Phase = 'idle' | 'playing' | 'paused' | 'over';
 
+/**
+ * What an egg is. `plain` and `golden` are the original two; the others were added with
+ * coins and skins to give a run something to read at a glance:
+ *  - `frost`  — catching it slows every egg for a few seconds.
+ *  - `heart`  — catching it gives a life back.
+ *  - `rotten` — catching it COSTS a life and breaks the streak. Let it fall.
+ */
+export type EggKind = 'plain' | 'golden' | 'frost' | 'heart' | 'rotten';
+
+/** A basket skin's identity. The colours live in the skin catalog. */
+export type SkinID = 'wicker' | 'ink' | 'moss' | 'ember' | 'shell' | 'yolk';
+
 /** A falling egg. `id` is stable for its lifetime; positions are arena fractions. */
 export interface Egg {
   id: number;
@@ -37,7 +49,7 @@ export interface Egg {
   y: number;
   /** Relative size, 1 = normal. Golden eggs are slightly smaller and worth 3. */
   scale: number;
-  golden: boolean;
+  kind: EggKind;
   /** Horizontal drift in arena widths per second. */
   vx: number;
   /** Vertical velocity in arena heights per second; negative means falling. */
@@ -62,17 +74,24 @@ export interface Catch {
   y: number;
   /** Points this catch actually paid, streak bonus included. */
   value: number;
-  golden: boolean;
+  /** Coins this catch paid into the bank. */
+  coins: number;
+  /** Which egg it was — decides the burst's colour and what floats up from it. */
+  kind: EggKind;
+  /** A life came back with this catch. */
+  healed: boolean;
   /** Eggs caught in a row when it landed — 1 for the first of a run. */
   streak: number;
   /** True when this catch pushed the streak to a new points multiplier. */
   streakUp: boolean;
 }
 
-/** A life lost at this x position — drives the floor splash. */
+/** A life lost at this point — drives the floor splash, or the red X on a rotten catch. */
 export interface Splash {
   id: number;
   x: number;
+  /** Where it happened, when it was not the floor. */
+  y?: number;
 }
 
 /** The full snapshot the renderer draws. Lives, score and speed are separate store state. */

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { DEFAULT_SKIN, SKINS } from '@/features/game/engine/skins';
 import type { GameState } from '@/features/game/types/game-state';
 import { zustandStorage } from '@/lib/storage';
 
@@ -24,6 +25,10 @@ export const useGameStore = create<GameState>()(
       sound: true,
       haptics: true,
       ghostBeaten: false,
+      coins: 0,
+      coinsEarned: 0,
+      ownedSkins: [],
+      skin: DEFAULT_SKIN,
 
       recordRun: (run) => {
         const previousBest = get().best;
@@ -41,6 +46,31 @@ export const useGameStore = create<GameState>()(
         return entry;
       },
 
+      earnCoins: (amount) =>
+        set((state) =>
+          amount <= 0
+            ? state
+            : { coins: state.coins + amount, coinsEarned: state.coinsEarned + amount },
+        ),
+
+      buySkin: (id) => {
+        const { coins, ownedSkins } = get();
+        const skin = SKINS.find((entry) => entry.id === id);
+        if (!skin || ownedSkins.includes(id)) return false;
+        if (coins < skin.price) return false;
+        set((state) => ({
+          coins: state.coins - skin.price,
+          ownedSkins: [...state.ownedSkins, id],
+          skin: id,
+        }));
+        return true;
+      },
+
+      setSkin: (skin) =>
+        set((state) =>
+          state.ownedSkins.includes(skin) || skin === DEFAULT_SKIN ? { skin } : state,
+        ),
+
       setDifficulty: (difficulty) => set({ difficulty }),
       setSound: (sound) => set({ sound }),
       setHaptics: (haptics) => set({ haptics }),
@@ -54,13 +84,28 @@ export const useGameStore = create<GameState>()(
     {
       name: 'game',
       storage: createJSONStorage(() => zustandStorage),
-      partialize: ({ runs, best, difficulty, sound, haptics, ghostBeaten }) => ({
+      partialize: ({
         runs,
         best,
         difficulty,
         sound,
         haptics,
         ghostBeaten,
+        coins,
+        coinsEarned,
+        ownedSkins,
+        skin,
+      }) => ({
+        runs,
+        best,
+        difficulty,
+        sound,
+        haptics,
+        ghostBeaten,
+        coins,
+        coinsEarned,
+        ownedSkins,
+        skin,
       }),
     },
   ),

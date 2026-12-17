@@ -51,10 +51,6 @@ export const SPAWN_GAP = 1.8;
 /** Shelves on screen at once. */
 export const MAX_SHELVES = 4;
 
-/** A golden egg appears on roughly this share of spawns. */
-export const GOLDEN_CHANCE = 0.12;
-export const GOLDEN_VALUE = 3;
-
 /** Bounce restitution off a shelf, and horizontal friction, from the original. */
 export const BOUNCE = 0.7;
 export const FRICTION = 0.98;

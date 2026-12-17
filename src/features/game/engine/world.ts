@@ -1,10 +1,9 @@
+import { EGG_KINDS, FROST_SECONDS, FROST_SLOWDOWN, rollKind } from '@/features/game/engine/eggs';
 import {
   BASKET_EASE,
   BOUNCE,
   DIFFICULTIES,
   FRICTION,
-  GOLDEN_CHANCE,
-  GOLDEN_VALUE,
   MAX_EGGS,
   MAX_SHELVES,
   SPAWN_GAP,
@@ -12,7 +11,7 @@ import {
   multiplierFor,
   streakMultiplierFor,
 } from '@/features/game/engine/difficulty';
-import type { Catch, Difficulty, Egg, Shelf, Splash, World } from '@/features/game/types/game';
+import type { Catch, Difficulty, Egg, EggKind, Shelf, Splash, World } from '@/features/game/types/game';
 
 export interface Arena {
   width: number;
@@ -26,6 +25,10 @@ export interface TickEvents {
   gained: number;
   /** True on the tick the speed level went up. */
   spedUp: boolean;
+  /** True on the tick a frost egg took hold of the field. */
+  frosted: boolean;
+  /** True on the tick a heart egg gave a life back. */
+  healed: boolean;
   /** The streak that just ended on a miss — 0 when no streak was running. */
   streakBroken: number;
   /** True on the tick the last egg dropped. */
@@ -61,19 +64,21 @@ const emptyEvents = (): TickEvents => ({
   splashes: [],
   gained: 0,
   spedUp: false,
+  frosted: false,
+  healed: false,
   streakBroken: 0,
   ended: false,
 });
 
-function createEgg(id: number, x: number, golden: boolean, above: number): Egg {
+function createEgg(id: number, x: number, kind: EggKind, above: number): Egg {
   return {
     id,
     x,
     y: -above,
     vx: (Math.random() - 0.5) * 0.3,
     vy: 0,
-    golden,
-    scale: golden ? 0.9 : 1,
+    kind,
+    scale: EGG_KINDS[kind].scale,
   };
 }
 
@@ -96,6 +101,10 @@ export class GameWorld {
   streak = 0;
   /** The longest streak this run, for the result card. */
   bestStreak = 0;
+  /** Coins earned this run, banked when it ends. */
+  coins = 0;
+  /** Seconds of frost left on the field. */
+  frost = 0;
   /** Basket centre in px, easing toward `targetX`. */
   basketX = 0;
   /** Where the finger last asked the basket to go, in px. */
@@ -121,6 +130,8 @@ export class GameWorld {
     this.multiplier = 1;
     this.streak = 0;
     this.bestStreak = 0;
+    this.coins = 0;
+    this.frost = 0;
     this.running = true;
     this.ended = false;
     this.nextID = 1;
@@ -129,7 +140,7 @@ export class GameWorld {
     this.shelfTimer = 0.6;
     this.basketX = arena.width / 2;
     this.targetX = arena.width / 2;
-    this.world.eggs = [createEgg(this.nextID++, arena.width / 2, false, eggHeight(arena))];
+    this.world.eggs = [createEgg(this.nextID++, arena.width / 2, 'plain', eggHeight(arena))];
   }
 
   stop(): void {
@@ -145,6 +156,7 @@ export class GameWorld {
     const events = emptyEvents();
     if (!this.running || this.ended) return events;
 
+    this.frost = Math.max(0, this.frost - dt);
     this.easeBasket(dt, arena);
     this.updateShelves(dt, arena);
     this.updateEggs(dt, arena, events);
@@ -182,7 +194,9 @@ export class GameWorld {
     const width = eggWidth(arena);
     const basketTop = BASKET_Y * arena.height;
     const basketHalf = this.basketHalfWidth(arena);
-    const topSpeed = ((this.settings.speed * this.multiplier) / 0.94) * arena.height;
+    // Frost slows every egg on the field, including the ones already in the air.
+    const slow = this.frost > 0 ? FROST_SLOWDOWN : 1;
+    const topSpeed = ((this.settings.speed * this.multiplier * slow) / 0.94) * arena.height;
 
     const kept: Egg[] = [];
 
@@ -214,21 +228,52 @@ export class GameWorld {
       const reachedBasket = bottom >= basketTop && prevBottom <= basketTop + height * 0.6;
 
       if (reachedBasket && overBasket) {
+        // A rotten egg is the one catch you regret: a life, the streak, and a red X where
+        // it landed. It still leaves the field, so it cannot be "caught" twice.
+        if (egg.kind === 'rotten') {
+          this.lives -= 1;
+          events.streakBroken = this.streak;
+          this.streak = 0;
+          events.splashes.push({ id: this.nextID++, x, y: basketTop });
+          this.spawnTimer = SPAWN_GAP;
+          if (this.lives <= 0) {
+            this.ended = true;
+            this.running = false;
+            events.ended = true;
+          }
+          continue;
+        }
+
         // The streak is counted first, so the egg that completes a run of three is the
         // first one paid at the new multiplier: a reward you can feel as it happens.
         const before = streakMultiplierFor(this.streak);
         this.streak += 1;
         this.bestStreak = Math.max(this.bestStreak, this.streak);
         const streakMultiplier = streakMultiplierFor(this.streak);
-        const value = (egg.golden ? GOLDEN_VALUE : 1) * streakMultiplier;
+        const spec = EGG_KINDS[egg.kind];
+        const value = spec.points * streakMultiplier;
+        const coins = spec.coins * streakMultiplier;
+        let healed = false;
+
+        if (egg.kind === 'frost') this.frost = FROST_SECONDS;
+        if (egg.kind === 'heart' && this.lives < STARTING_LIVES) {
+          this.lives += 1;
+          healed = true;
+          events.healed = true;
+        }
+
         this.score += value;
+        this.coins += coins;
         events.gained += value;
+        if (egg.kind === 'frost') events.frosted = true;
         events.caught.push({
           id: this.nextID++,
           x,
           y: basketTop,
           value,
-          golden: egg.golden,
+          coins,
+          kind: egg.kind,
+          healed,
           streak: this.streak,
           streakUp: streakMultiplier > before,
         });
@@ -291,9 +336,8 @@ export class GameWorld {
 
     const height = eggHeight(arena);
     const width = eggWidth(arena);
-    const golden = Math.random() < GOLDEN_CHANCE;
     const x = width + Math.random() * (arena.width - width * 2);
-    this.world.eggs = [...this.world.eggs, createEgg(this.nextID++, x, golden, height)];
+    this.world.eggs = [...this.world.eggs, createEgg(this.nextID++, x, rollKind(), height)];
     this.spawnTimer = SPAWN_GAP;
   }
 }

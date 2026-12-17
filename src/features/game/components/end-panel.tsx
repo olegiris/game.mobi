@@ -20,6 +20,8 @@ type EndPanelProps = {
   best: number;
   /** Longest stretch of eggs caught in a row this run. */
   bestStreak: number;
+  /** Coins banked from this run. */
+  coins: number;
   difficulty: Difficulty;
   onAgain: () => void;
   onDone: () => void;
@@ -29,9 +31,19 @@ type EndPanelProps = {
  * The result card. A new record lands as its own small celebration — the badge drops in
  * after the score settles, so the player reads the number first and then the news.
  */
-export function EndPanel({ score, record, best, bestStreak, difficulty, onAgain, onDone }: EndPanelProps) {
+export function EndPanel({
+  score,
+  record,
+  best,
+  bestStreak,
+  coins,
+  difficulty,
+  onAgain,
+  onDone,
+}: EndPanelProps) {
   const accentForeground = useThemeColor('accent-foreground');
   const muted = useThemeColor('muted');
+  const warning = useThemeColor('warning');
 
   const badge = useSharedValue(0);
 
@@ -73,6 +85,13 @@ export function EndPanel({ score, record, best, bestStreak, difficulty, onAgain,
           <Text className="text-sm text-muted">{`Best ${best}`}</Text>
         </View>
       )}
+
+      {coins > 0 ? (
+        <View className="flex-row items-center justify-center gap-1.5">
+          <Ionicons name="ellipse" size={11} color={warning} />
+          <Text className="text-sm font-semibold text-foreground">{`+${coins} coins`}</Text>
+        </View>
+      ) : null}
 
       {bestStreak >= 3 ? (
         <View className="flex-row items-center justify-center gap-1.5">

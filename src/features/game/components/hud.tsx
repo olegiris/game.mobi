@@ -16,6 +16,10 @@ type HudProps = {
   multiplier: number;
   streak: number;
   broken: { streak: number; key: number } | null;
+  /** Seconds of frost left on the field — 0 when it is thawing. */
+  frost: number;
+  /** Coins caught this run. */
+  runCoins: number;
   best: number;
   onPause: () => void;
 };
@@ -25,10 +29,22 @@ type HudProps = {
  * fat rounded numerals — the game's voice), the record and a pause button at the right.
  * The score stamps down whenever it changes.
  */
-export function Hud({ score, lives, multiplier, streak, broken, best, onPause }: HudProps) {
+export function Hud({
+  score,
+  lives,
+  multiplier,
+  streak,
+  broken,
+  frost,
+  runCoins,
+  best,
+  onPause,
+}: HudProps) {
   const stamp = useSharedValue(1);
   const foreground = useThemeColor('foreground');
   const muted = useThemeColor('muted');
+  const success = useThemeColor('success');
+  const warning = useThemeColor('warning');
 
   useEffect(() => {
     if (score === 0) return;
@@ -52,6 +68,12 @@ export function Hud({ score, lives, multiplier, streak, broken, best, onPause }:
           {score}
         </Animated.Text>
         <Streak streak={streak} broken={broken} />
+        {frost > 0 ? (
+          <View className="flex-row items-center gap-1">
+            <Ionicons name="snow" size={12} color={success} />
+            <Text className="text-xs font-semibold text-success">{`frozen ${frost}s`}</Text>
+          </View>
+        ) : null}
         {multiplier > 1 ? (
           <View className="flex-row items-center gap-1">
             <Ionicons name="flash" size={11} color={muted} />
@@ -62,6 +84,10 @@ export function Hud({ score, lives, multiplier, streak, broken, best, onPause }:
 
       <View className="flex-row items-center gap-3">
         <View className="items-end gap-0.5">
+          <View className="flex-row items-center gap-1">
+            <Ionicons name="ellipse" size={9} color={warning} />
+            <Text className="font-rounded text-lg font-semibold text-foreground">{runCoins}</Text>
+          </View>
           <Text className="text-xs uppercase tracking-wide text-muted">Best</Text>
           <Text className="font-rounded text-lg font-semibold text-foreground">{best}</Text>
         </View>

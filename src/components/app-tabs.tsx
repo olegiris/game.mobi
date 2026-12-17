@@ -36,6 +36,11 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf="trophy.fill" md="emoji_events" />
       </NativeTabs.Trigger>
 
+      <NativeTabs.Trigger name="shop" disableAutomaticContentInsets>
+        <NativeTabs.Trigger.Label>Shop</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="bag.fill" md="shopping_bag" />
+      </NativeTabs.Trigger>
+
       <NativeTabs.Trigger name="rules" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Label>Rules</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="questionmark.circle.fill" md="help" />

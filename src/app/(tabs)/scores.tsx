@@ -18,8 +18,11 @@ export default function ScoresScreen() {
   const best = useGameStore((state) => state.best);
   const runs = useGameStore((state) => state.runs);
   const clearRuns = useGameStore((state) => state.clearRuns);
+  const coins = useGameStore((state) => state.coins);
+  const coinsEarned = useGameStore((state) => state.coinsEarned);
   const muted = useThemeColor('muted');
   const accent = useThemeColor('accent');
+  const warning = useThemeColor('warning');
 
   return (
     <ScrollView
@@ -41,6 +44,25 @@ export default function ScoresScreen() {
           <Text className="text-xs text-muted">Golden eggs count three</Text>
         </View>
       </Card>
+
+      <Section title="Coins">
+        <Card list>
+          <View className="flex-row items-center justify-between gap-3 py-3" style={{ minHeight: 44 }}>
+            <View className="flex-row items-center gap-3">
+              <Ionicons name="ellipse" size={16} color={warning} />
+              <Text className="text-base text-foreground">In the bank</Text>
+            </View>
+            <Text className="font-rounded text-lg font-semibold text-foreground">{coins}</Text>
+          </View>
+          <View className="flex-row items-center justify-between gap-3 py-3" style={{ minHeight: 44 }}>
+            <View className="flex-row items-center gap-3">
+              <Ionicons name="trending-up-outline" size={16} color={muted} />
+              <Text className="text-base text-foreground">Earned all time</Text>
+            </View>
+            <Text className="font-rounded text-lg font-semibold text-foreground">{coinsEarned}</Text>
+          </View>
+        </Card>
+      </Section>
 
       <Section title="Recent runs">
         {runs.length === 0 ? (

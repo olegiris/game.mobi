@@ -12,6 +12,8 @@ type StartPanelProps = {
   onDifficulty: (value: Difficulty) => void;
   best: number;
   ghostBeaten: boolean;
+  /** Coins in the bank, shown so the shop's money is visible before a run. */
+  coins: number;
   onStart: () => void;
 };
 
@@ -20,17 +22,35 @@ type StartPanelProps = {
  * already is, and one clear start. It is deliberately a thin strip, not a title card —
  * the field above it is the point.
  */
-export function StartPanel({ difficulty, onDifficulty, best, ghostBeaten, onStart }: StartPanelProps) {
+export function StartPanel({
+  difficulty,
+  onDifficulty,
+  best,
+  ghostBeaten,
+  coins,
+  onStart,
+}: StartPanelProps) {
   const accentForeground = useThemeColor('accent-foreground');
   const muted = useThemeColor('muted');
+  const warning = useThemeColor('warning');
 
   return (
     <View className="gap-4 px-5 pb-2">
-      <View className="items-center gap-1">
-        <Text className="text-sm text-muted">
-          {ghostBeaten ? 'Your record to beat' : "Олег's record to beat"}
-        </Text>
-        <Text className="font-rounded text-3xl font-bold text-foreground">{best}</Text>
+      <View className="flex-row items-center justify-center gap-6">
+        <View className="items-center gap-0.5">
+          <Text className="text-xs uppercase tracking-wide text-muted">
+            {ghostBeaten ? 'Your record' : "Олег's record"}
+          </Text>
+          <Text className="font-rounded text-3xl font-bold text-foreground">{best}</Text>
+        </View>
+        <View className="h-8 w-px bg-border" />
+        <View className="items-center gap-0.5">
+          <Text className="text-xs uppercase tracking-wide text-muted">Coins</Text>
+          <View className="flex-row items-center gap-1.5">
+            <Ionicons name="ellipse" size={14} color={warning} />
+            <Text className="font-rounded text-3xl font-bold text-foreground">{coins}</Text>
+          </View>
+        </View>
       </View>
 
       <Segmented

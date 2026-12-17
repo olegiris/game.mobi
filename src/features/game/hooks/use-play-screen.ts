@@ -3,6 +3,7 @@ import { type SharedValue, useSharedValue } from 'react-native-reanimated';
 import { Presets } from 'react-native-pulsar';
 
 import { DIFFICULTIES, STARTING_LIVES, STREAK_VISIBLE } from '@/features/game/engine/difficulty';
+import { kindIndex } from '@/features/game/engine/eggs';
 import { BASKET_Y, GameWorld } from '@/features/game/engine/world';
 import { useGameSound } from '@/features/game/hooks/use-game-sound';
 import { useGameStore } from '@/features/game/store/game-store';
@@ -13,7 +14,8 @@ export interface EggSlot {
   y: SharedValue<number>;
   scale: SharedValue<number>;
   opacity: SharedValue<number>;
-  gold: SharedValue<number>;
+  /** Index into KIND_ORDER/EGG_ART — which sprite this egg is. */
+  kind: SharedValue<number>;
   tilt: SharedValue<number>;
 }
 
@@ -31,7 +33,7 @@ function useEggSlot(): EggSlot {
     y: useSharedValue(-999),
     scale: useSharedValue(1),
     opacity: useSharedValue(0),
-    gold: useSharedValue(0),
+    kind: useSharedValue(0),
     tilt: useSharedValue(0),
   };
 }
@@ -63,6 +65,7 @@ export function usePlayScreen() {
   const best = useGameStore((state) => state.best);
   const ghostBeaten = useGameStore((state) => state.ghostBeaten);
   const recordRun = useGameStore((state) => state.recordRun);
+  const earnCoins = useGameStore((state) => state.earnCoins);
   const hapticsOn = useGameStore((state) => state.haptics);
   const playSound = useGameSound();
 
@@ -71,6 +74,10 @@ export function usePlayScreen() {
   const [lives, setLives] = useState(STARTING_LIVES);
   const [multiplier, setMultiplier] = useState(1);
   const [streak, setStreak] = useState(0);
+  /** Seconds of frost still on the field, for the HUD's snowflake countdown. */
+  const [frost, setFrost] = useState(0);
+  /** Coins caught this run, shown live in the HUD and banked when the run ends. */
+  const [runCoins, setRunCoins] = useState(0);
   /** The streak a recent miss just wiped out, for the HUD's short notice. */
   const [broken, setBroken] = useState<{ streak: number; key: number } | null>(null);
   const [catches, setCatches] = useState<Catch[]>([]);
@@ -80,6 +87,7 @@ export function usePlayScreen() {
     record: boolean;
     best: number;
     bestStreak: number;
+    coins: number;
   } | null>(null);
   const [arena, setArenaState] = useState({ width: 0, height: 0 });
 
@@ -87,16 +95,17 @@ export function usePlayScreen() {
   const frame = useRef<number | null>(null);
   const lastTime = useRef(0);
   const phaseRef = useRef<Phase>('idle');
+  const frozenRef = useRef(0);
   const arenaRef = useRef(arena);
   const soundRef = useRef(playSound);
   const hapticsRef = useRef(hapticsOn);
-  const storeRef = useRef({ difficulty, recordRun });
+  const storeRef = useRef({ difficulty, recordRun, earnCoins });
 
   phaseRef.current = phase;
   arenaRef.current = arena;
   soundRef.current = playSound;
   hapticsRef.current = hapticsOn;
-  storeRef.current = { difficulty, recordRun };
+  storeRef.current = { difficulty, recordRun, earnCoins };
 
   const basketX = useSharedValue(0);
   const basketWidth = useSharedValue(120);
@@ -130,7 +139,7 @@ export function usePlayScreen() {
       slot.x.set(egg.x);
       slot.y.set(egg.y);
       slot.scale.set(egg.scale);
-      slot.gold.set(egg.golden ? 1 : 0);
+      slot.kind.set(kindIndex(egg.kind));
       slot.tilt.set(egg.vx * 14);
       slot.opacity.set(1);
     });
@@ -153,15 +162,17 @@ export function usePlayScreen() {
 
   const loopRef = useRef<(time: number) => void>(() => {});
 
-  const finish = (finalScore: number, finalStreak: number) => {
+  const finish = (finalScore: number, finalStreak: number, finalCoins: number) => {
     stopLoop();
-    const { difficulty: diff, recordRun: record } = storeRef.current;
+    const { difficulty: diff, recordRun: record, earnCoins: bank } = storeRef.current;
     const entry = record({ score: finalScore, difficulty: diff, endedAt: Date.now() });
+    bank(finalCoins);
     setResult({
       score: finalScore,
       record: entry.wasRecord,
       best: Math.max(entry.score, best),
       bestStreak: finalStreak,
+      coins: finalCoins,
     });
     setPhase('over');
     setScore(finalScore);
@@ -187,6 +198,15 @@ export function usePlayScreen() {
       setLives(game.lives);
       setMultiplier(game.multiplier);
       setStreak(game.streak);
+      setRunCoins(game.coins);
+    }
+
+    // The frost wants a countdown in the HUD, which only changes about once a second —
+    // round it so React does not re-render on every frame of the thaw.
+    const frostLeft = Math.ceil(game.frost);
+    if (frostLeft !== frozenRef.current) {
+      frozenRef.current = frostLeft;
+      setFrost(frostLeft);
     }
 
     if (events.caught.length > 0) {
@@ -194,10 +214,11 @@ export function usePlayScreen() {
       setCatches((current) => [...current, ...caught]);
       const last = caught[caught.length - 1];
       if (hapticsRef.current) {
-        if (last.golden) Presets.System.notificationSuccess();
+        if (last.kind === 'golden' || last.kind === 'heart')
+          Presets.System.notificationSuccess();
         else Presets.System.impactMedium();
       }
-      soundRef.current(last.golden ? 'golden' : 'catch');
+      soundRef.current(last.kind === 'golden' ? 'golden' : 'catch');
       // A streak that just paid more gets the little rise under the catch sound.
       if (caught.some((c) => c.streakUp)) soundRef.current('speedup');
       setTimeout(() => {
@@ -226,10 +247,11 @@ export function usePlayScreen() {
       }, CATCH_LIFETIME);
     }
 
+    if (events.frosted) soundRef.current('speedup');
     if (events.spedUp) soundRef.current('speedup');
 
     if (events.ended) {
-      finish(game.score, game.bestStreak);
+      finish(game.score, game.bestStreak, game.coins);
       return;
     }
 
@@ -251,6 +273,9 @@ export function usePlayScreen() {
     setMultiplier(1);
     setStreak(0);
     setBroken(null);
+    setFrost(0);
+    setRunCoins(0);
+    frozenRef.current = 0;
     setResult(null);
     setCatches([]);
     setSplashes([]);
@@ -309,6 +334,8 @@ export function usePlayScreen() {
     multiplier,
     streak,
     broken,
+    frost,
+    runCoins,
     best,
     ghostBeaten,
     difficulty,

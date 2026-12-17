@@ -1,13 +1,23 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useThemeColor } from 'heroui-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
 
 import { Basket } from '@/features/game/components/basket';
 import { CatchBurst } from '@/features/game/components/catch-burst';
 import { Egg } from '@/features/game/components/egg';
 import { Shelf } from '@/features/game/components/shelf';
 import type { usePlayScreen } from '@/features/game/hooks/use-play-screen';
+import { paletteFor } from '@/features/game/engine/skins';
+import type { SkinID } from '@/features/game/types/game';
+import { durations } from '@/lib/motion';
 import { FLOOR_Y } from '@/features/game/engine/world';
 import type { Catch, Splash } from '@/features/game/types/game';
 
@@ -15,6 +25,8 @@ type ArenaProps = {
   game: ReturnType<typeof usePlayScreen>;
   catches: Catch[];
   splashes: Splash[];
+  /** The basket the player has on. */
+  skin: SkinID;
 };
 
 const EGG_SIZE_RATIO = 0.072;
@@ -23,8 +35,9 @@ const EGG_SIZE_RATIO = 0.072;
  * The playing field: everything that moves during a run, plus the drag surface. It fills
  * the screen edge to edge — the game is the screen, not a card on it.
  */
-export function Arena({ game, catches, splashes }: ArenaProps) {
-  const { arena, eggSlots, shelfSlots, basketX, basketWidth, basketTop, pointerX } = game;
+export function Arena({ game, catches, splashes, skin }: ArenaProps) {
+  const { arena, eggSlots, shelfSlots, basketX, basketWidth, basketTop, pointerX, frost } = game;
+  const look = paletteFor(skin);
   const eggSize = arena.height * EGG_SIZE_RATIO;
   const danger = useThemeColor('danger');
 
@@ -42,6 +55,8 @@ export function Arena({ game, catches, splashes }: ArenaProps) {
   return (
     <View className="flex-1 overflow-hidden">
       <Dust />
+      <BasketGlow x={basketX} top={basketTop} color={look.glow} />
+      <Frost frost={frost} />
 
       {shelfSlots.map((slot, i) => (
         <Shelf key={`shelf-${i}`} slot={slot} />
@@ -56,6 +71,7 @@ export function Arena({ game, catches, splashes }: ArenaProps) {
         width={basketWidth}
         top={basketTop - 10}
         squashKey={catches.length > 0 ? catches[catches.length - 1].id : 0}
+        skin={skin}
       />
 
       {catches.map((hit) => (
@@ -70,6 +86,49 @@ export function Arena({ game, catches, splashes }: ArenaProps) {
         <View className="absolute inset-0" />
       </GestureDetector>
     </View>
+  );
+}
+
+/** A soft coloured pool under the basket, riding with it so the skin reads before an egg falls. */
+function BasketGlow({
+  x,
+  top,
+  color,
+}: {
+  x: SharedValue<number>;
+  top: number;
+  color: string;
+}) {
+  const GLOW_WIDTH = 190;
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateX: x.get() - GLOW_WIDTH / 2 }],
+  }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      className="absolute left-0 h-32 rounded-full"
+      style={[{ top: top - 28, width: GLOW_WIDTH, backgroundColor: color }, style]}
+    />
+  );
+}
+
+/** A pale blue veil that fades in while a frost egg is holding the field. */
+function Frost({ frost }: { frost: number }) {
+  const success = useThemeColor('success');
+  const veil = useSharedValue(frost > 0 ? 1 : 0);
+
+  useEffect(() => {
+    veil.set(withTiming(frost > 0 ? 1 : 0, { duration: durations.gentle }));
+  }, [frost, veil]);
+
+  const style = useAnimatedStyle(() => ({ opacity: veil.get() * 0.1 }));
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      className="absolute inset-0"
+      style={[{ backgroundColor: success }, style]}
+    />
   );
 }
 
@@ -96,8 +155,10 @@ function Dust() {
 
 /** Where an egg was missed: a small cross on the floor, in the danger colour. */
 function Splash({ splash, floor, color }: { splash: Splash; floor: number; color: string }) {
+  // A splash on the floor is a dropped egg; one mid-field is a rotten egg caught.
+  const top = (splash.y ?? floor) - 26;
   return (
-    <View pointerEvents="none" className="absolute items-center" style={{ left: splash.x - 12, top: floor - 26 }}>
+    <View pointerEvents="none" className="absolute items-center" style={{ left: splash.x - 12, top }}>
       <Ionicons name="close" size={24} color={color} />
     </View>
   );

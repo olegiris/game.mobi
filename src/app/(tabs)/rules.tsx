@@ -32,7 +32,27 @@ const RULES: { icon: keyof typeof Ionicons.glyphMap; title: string; body: string
   {
     icon: 'sparkles-outline',
     title: 'Golden eggs count three',
-    body: 'Gold is worth three points and its catch blooms amber. Worth the reach.',
+    body: 'Gold is worth three points and five coins, and its catch blooms amber. Worth the reach.',
+  },
+  {
+    icon: 'ellipse-outline',
+    title: 'Every egg pays coins',
+    body: 'Coins go into the bank when the run ends, and the shop spends them on baskets. Your streak multiplies the coins as well as the points.',
+  },
+  {
+    icon: 'snow-outline',
+    title: 'Frost slows everything',
+    body: 'The pale blue egg freezes every egg on the field for five seconds. The HUD counts it down.',
+  },
+  {
+    icon: 'heart-outline',
+    title: 'Hearts give a life back',
+    body: 'The coral egg with the white heart restores one of your three lives. It cannot go above three.',
+  },
+  {
+    icon: 'skull-outline',
+    title: 'Never catch a rotten egg',
+    body: 'The olive egg with the rot blotches costs you a life AND your streak. Let it fall — a rotten egg on the floor costs nothing.',
   },
   {
     icon: 'flame-outline',

@@ -21,6 +21,8 @@ export default function PlayScreen() {
   const { phase, result, catches, splashes, pause } = game;
   const soundOn = useGameStore((state) => state.sound);
   const setSound = useGameStore((state) => state.setSound);
+  const skin = useGameStore((state) => state.skin);
+  const bankCoins = useGameStore((state) => state.coins);
   const focused = useIsFocused();
 
   // Leaving the tab mid-run pauses it, so the game never plays behind another screen.
@@ -41,7 +43,9 @@ export default function PlayScreen() {
           const { width, height } = event.nativeEvent.layout;
           game.setArena({ width, height });
         }}>
-        {game.arena.width > 0 ? <Arena game={game} catches={catches} splashes={splashes} /> : null}
+        {game.arena.width > 0 ? (
+          <Arena game={game} catches={catches} splashes={splashes} skin={skin} />
+        ) : null}
 
         {phase === 'playing' || phase === 'paused' ? (
           <Hud
@@ -50,6 +54,8 @@ export default function PlayScreen() {
             multiplier={game.multiplier}
             streak={game.streak}
             broken={game.broken}
+            frost={game.frost}
+            runCoins={game.runCoins}
             best={game.best}
             onPause={pause}
           />
@@ -66,6 +72,7 @@ export default function PlayScreen() {
           onDifficulty={game.chooseDifficulty}
           best={game.best}
           ghostBeaten={game.ghostBeaten}
+          coins={bankCoins}
           onStart={() => game.start()}
         />
       ) : null}
@@ -76,6 +83,7 @@ export default function PlayScreen() {
           record={result.record}
           best={result.best}
           bestStreak={result.bestStreak}
+          coins={result.coins}
           difficulty={game.difficulty}
           onAgain={() => game.start()}
           onDone={game.quit}
