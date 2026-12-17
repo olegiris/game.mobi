@@ -6,7 +6,13 @@ import {
   TabTriggerSlotProps,
   TabListProps,
 } from 'expo-router/ui';
+import type { Href } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
+
+// The typed-route union is generated when the app next boots; the casts keep this file
+// type-checking against a stale .expo/types/router.d.ts between route changes.
+const SCORES: Href = '/scores' as Href;
+const RULES: Href = '/rules' as Href;
 
 export default function AppTabs() {
   return (
@@ -14,11 +20,14 @@ export default function AppTabs() {
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
-          <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
+          <TabTrigger name="play" href="/" asChild>
+            <TabButton>Play</TabButton>
           </TabTrigger>
-          <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
+          <TabTrigger name="scores" href={SCORES} asChild>
+            <TabButton>Scores</TabButton>
+          </TabTrigger>
+          <TabTrigger name="rules" href={RULES} asChild>
+            <TabButton>Rules</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>

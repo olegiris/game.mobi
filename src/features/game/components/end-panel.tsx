@@ -18,6 +18,8 @@ type EndPanelProps = {
   score: number;
   record: boolean;
   best: number;
+  /** Longest stretch of eggs caught in a row this run. */
+  bestStreak: number;
   difficulty: Difficulty;
   onAgain: () => void;
   onDone: () => void;
@@ -27,7 +29,7 @@ type EndPanelProps = {
  * The result card. A new record lands as its own small celebration — the badge drops in
  * after the score settles, so the player reads the number first and then the news.
  */
-export function EndPanel({ score, record, best, difficulty, onAgain, onDone }: EndPanelProps) {
+export function EndPanel({ score, record, best, bestStreak, difficulty, onAgain, onDone }: EndPanelProps) {
   const accentForeground = useThemeColor('accent-foreground');
   const muted = useThemeColor('muted');
 
@@ -71,6 +73,13 @@ export function EndPanel({ score, record, best, difficulty, onAgain, onDone }: E
           <Text className="text-sm text-muted">{`Best ${best}`}</Text>
         </View>
       )}
+
+      {bestStreak >= 3 ? (
+        <View className="flex-row items-center justify-center gap-1.5">
+          <Ionicons name="flame-outline" size={14} color={muted} />
+          <Text className="text-sm text-muted">{`Longest streak ${bestStreak}`}</Text>
+        </View>
+      ) : null}
 
       <Pressable
         onPress={onAgain}

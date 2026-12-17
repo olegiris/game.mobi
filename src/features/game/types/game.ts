@@ -60,8 +60,13 @@ export interface Catch {
   id: number;
   x: number;
   y: number;
+  /** Points this catch actually paid, streak bonus included. */
   value: number;
   golden: boolean;
+  /** Eggs caught in a row when it landed — 1 for the first of a run. */
+  streak: number;
+  /** True when this catch pushed the streak to a new points multiplier. */
+  streakUp: boolean;
 }
 
 /** A life lost at this x position — drives the floor splash. */

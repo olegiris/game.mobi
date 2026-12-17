@@ -10,6 +10,7 @@ import {
   SPAWN_GAP,
   STARTING_LIVES,
   multiplierFor,
+  streakMultiplierFor,
 } from '@/features/game/engine/difficulty';
 import type { Catch, Difficulty, Egg, Shelf, Splash, World } from '@/features/game/types/game';
 
@@ -25,6 +26,8 @@ export interface TickEvents {
   gained: number;
   /** True on the tick the speed level went up. */
   spedUp: boolean;
+  /** The streak that just ended on a miss — 0 when no streak was running. */
+  streakBroken: number;
   /** True on the tick the last egg dropped. */
   ended: boolean;
 }
@@ -58,6 +61,7 @@ const emptyEvents = (): TickEvents => ({
   splashes: [],
   gained: 0,
   spedUp: false,
+  streakBroken: 0,
   ended: false,
 });
 
@@ -86,7 +90,12 @@ export class GameWorld {
   world: World = { eggs: [], shelves: [] };
   score = 0;
   lives = STARTING_LIVES;
+  /** Fall-speed multiplier: the eggs speed up as the score climbs. */
   multiplier = 1;
+  /** Eggs caught in a row. One miss and it is back to zero. */
+  streak = 0;
+  /** The longest streak this run, for the result card. */
+  bestStreak = 0;
   /** Basket centre in px, easing toward `targetX`. */
   basketX = 0;
   /** Where the finger last asked the basket to go, in px. */
@@ -110,6 +119,8 @@ export class GameWorld {
     this.score = 0;
     this.lives = STARTING_LIVES;
     this.multiplier = 1;
+    this.streak = 0;
+    this.bestStreak = 0;
     this.running = true;
     this.ended = false;
     this.nextID = 1;
@@ -203,10 +214,24 @@ export class GameWorld {
       const reachedBasket = bottom >= basketTop && prevBottom <= basketTop + height * 0.6;
 
       if (reachedBasket && overBasket) {
-        const value = egg.golden ? GOLDEN_VALUE : 1;
+        // The streak is counted first, so the egg that completes a run of three is the
+        // first one paid at the new multiplier: a reward you can feel as it happens.
+        const before = streakMultiplierFor(this.streak);
+        this.streak += 1;
+        this.bestStreak = Math.max(this.bestStreak, this.streak);
+        const streakMultiplier = streakMultiplierFor(this.streak);
+        const value = (egg.golden ? GOLDEN_VALUE : 1) * streakMultiplier;
         this.score += value;
         events.gained += value;
-        events.caught.push({ id: this.nextID++, x, y: basketTop, value, golden: egg.golden });
+        events.caught.push({
+          id: this.nextID++,
+          x,
+          y: basketTop,
+          value,
+          golden: egg.golden,
+          streak: this.streak,
+          streakUp: streakMultiplier > before,
+        });
         const next = multiplierFor(this.score, this.settings);
         if (next > this.multiplier + 0.001) {
           this.multiplier = next;
@@ -219,6 +244,8 @@ export class GameWorld {
       if (bottom > FLOOR_Y * arena.height) {
         this.lives -= 1;
         events.splashes.push({ id: this.nextID++, x });
+        events.streakBroken = this.streak;
+        this.streak = 0;
         this.spawnTimer = SPAWN_GAP;
         if (this.lives <= 0) {
           this.ended = true;

@@ -67,3 +67,17 @@ export function multiplierFor(score: number, settings: DifficultySettings): numb
   const steps = Math.floor(score / settings.climbEvery);
   return Math.min(MAX_MULTIPLIER, 1 + steps * SPEED_STEP);
 }
+
+/** A catch streak doubles the catch's points every this many eggs in a row. */
+export const STREAK_STEP = 3;
+
+/** The streak's cap: twelve catches in a row and every egg is worth five. */
+export const MAX_STREAK_MULTIPLIER = 5;
+
+/** The streak shown in the HUD from this count up — one is a fluke, two is a streak. */
+export const STREAK_VISIBLE = 2;
+
+/** Streak to points multiplier: 3 catches in a row → ×2, 6 → ×3, 12 → ×5 (capped). */
+export function streakMultiplierFor(streak: number): number {
+  return Math.min(MAX_STREAK_MULTIPLIER, 1 + Math.floor(streak / STREAK_STEP));
+}

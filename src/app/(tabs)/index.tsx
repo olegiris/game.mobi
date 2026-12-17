@@ -48,6 +48,8 @@ export default function PlayScreen() {
             score={game.score}
             lives={game.lives}
             multiplier={game.multiplier}
+            streak={game.streak}
+            broken={game.broken}
             best={game.best}
             onPause={pause}
           />
@@ -73,6 +75,7 @@ export default function PlayScreen() {
           score={result.score}
           record={result.record}
           best={result.best}
+          bestStreak={result.bestStreak}
           difficulty={game.difficulty}
           onAgain={() => game.start()}
           onDone={game.quit}

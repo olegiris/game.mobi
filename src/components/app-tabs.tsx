@@ -27,13 +27,18 @@ export default function AppTabs() {
   return (
     <NativeTabs backgroundColor={background} tintColor={accent}>
       <NativeTabs.Trigger name="index" disableAutomaticContentInsets>
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
+        <NativeTabs.Trigger.Label>Play</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="gamecontroller.fill" md="sports_esports" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="explore" disableAutomaticContentInsets>
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="safari.fill" md="explore" />
+      <NativeTabs.Trigger name="scores" disableAutomaticContentInsets>
+        <NativeTabs.Trigger.Label>Scores</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="trophy.fill" md="emoji_events" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="rules" disableAutomaticContentInsets>
+        <NativeTabs.Trigger.Label>Rules</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="questionmark.circle.fill" md="help" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

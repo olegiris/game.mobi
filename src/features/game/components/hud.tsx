@@ -6,12 +6,16 @@ import { useEffect } from 'react';
 import { Pressable } from '@/components/pressable';
 
 import { Lives } from '@/features/game/components/lives';
+import { Streak } from '@/features/game/components/streak';
 import { durations, easings } from '@/lib/motion';
 
 type HudProps = {
   score: number;
   lives: number;
+  /** Fall-speed multiplier — the eggs getting faster, not the streak's points bonus. */
   multiplier: number;
+  streak: number;
+  broken: { streak: number; key: number } | null;
   best: number;
   onPause: () => void;
 };
@@ -21,7 +25,7 @@ type HudProps = {
  * fat rounded numerals — the game's voice), the record and a pause button at the right.
  * The score stamps down whenever it changes.
  */
-export function Hud({ score, lives, multiplier, best, onPause }: HudProps) {
+export function Hud({ score, lives, multiplier, streak, broken, best, onPause }: HudProps) {
   const stamp = useSharedValue(1);
   const foreground = useThemeColor('foreground');
   const muted = useThemeColor('muted');
@@ -47,9 +51,10 @@ export function Hud({ score, lives, multiplier, best, onPause }: HudProps) {
           style={scoreStyle}>
           {score}
         </Animated.Text>
+        <Streak streak={streak} broken={broken} />
         {multiplier > 1 ? (
           <View className="flex-row items-center gap-1">
-            <Ionicons name="flash" size={12} color={muted} />
+            <Ionicons name="flash" size={11} color={muted} />
             <Text className="text-xs font-semibold text-muted">{`×${multiplier.toFixed(1)} speed`}</Text>
           </View>
         ) : null}

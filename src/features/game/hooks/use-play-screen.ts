@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { type SharedValue, useSharedValue } from 'react-native-reanimated';
 import { Presets } from 'react-native-pulsar';
 
-import { DIFFICULTIES, STARTING_LIVES } from '@/features/game/engine/difficulty';
+import { DIFFICULTIES, STARTING_LIVES, STREAK_VISIBLE } from '@/features/game/engine/difficulty';
 import { BASKET_Y, GameWorld } from '@/features/game/engine/world';
 import { useGameSound } from '@/features/game/hooks/use-game-sound';
 import { useGameStore } from '@/features/game/store/game-store';
@@ -48,6 +48,9 @@ function useShelfSlot(): ShelfSlot {
 /** How long a catch's shards and its +N stay on screen after the catch. */
 export const CATCH_LIFETIME = 620;
 
+/** How long the HUD keeps saying a streak was dropped. */
+const BROKEN_NOTICE = 1400;
+
 /**
  * The Play screen's brain: the simulation loop, the shared values every sprite reads, the
  * catch effects, and the scoreboard write when a run ends. The loop lives in a ref-based
@@ -67,9 +70,17 @@ export function usePlayScreen() {
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(STARTING_LIVES);
   const [multiplier, setMultiplier] = useState(1);
+  const [streak, setStreak] = useState(0);
+  /** The streak a recent miss just wiped out, for the HUD's short notice. */
+  const [broken, setBroken] = useState<{ streak: number; key: number } | null>(null);
   const [catches, setCatches] = useState<Catch[]>([]);
   const [splashes, setSplashes] = useState<Splash[]>([]);
-  const [result, setResult] = useState<{ score: number; record: boolean; best: number } | null>(null);
+  const [result, setResult] = useState<{
+    score: number;
+    record: boolean;
+    best: number;
+    bestStreak: number;
+  } | null>(null);
   const [arena, setArenaState] = useState({ width: 0, height: 0 });
 
   const world = useRef<GameWorld | null>(null);
@@ -142,11 +153,16 @@ export function usePlayScreen() {
 
   const loopRef = useRef<(time: number) => void>(() => {});
 
-  const finish = (finalScore: number) => {
+  const finish = (finalScore: number, finalStreak: number) => {
     stopLoop();
     const { difficulty: diff, recordRun: record } = storeRef.current;
     const entry = record({ score: finalScore, difficulty: diff, endedAt: Date.now() });
-    setResult({ score: finalScore, record: entry.wasRecord, best: Math.max(entry.score, best) });
+    setResult({
+      score: finalScore,
+      record: entry.wasRecord,
+      best: Math.max(entry.score, best),
+      bestStreak: finalStreak,
+    });
     setPhase('over');
     setScore(finalScore);
     if (hapticsRef.current) Presets.System.notificationWarning();
@@ -170,6 +186,7 @@ export function usePlayScreen() {
       setScore(game.score);
       setLives(game.lives);
       setMultiplier(game.multiplier);
+      setStreak(game.streak);
     }
 
     if (events.caught.length > 0) {
@@ -181,6 +198,8 @@ export function usePlayScreen() {
         else Presets.System.impactMedium();
       }
       soundRef.current(last.golden ? 'golden' : 'catch');
+      // A streak that just paid more gets the little rise under the catch sound.
+      if (caught.some((c) => c.streakUp)) soundRef.current('speedup');
       setTimeout(() => {
         const ids = new Set(caught.map((c) => c.id));
         setCatches((current) => current.filter((c) => !ids.has(c.id)));
@@ -192,6 +211,15 @@ export function usePlayScreen() {
       setSplashes((current) => [...current, ...missed]);
       if (hapticsRef.current) Presets.System.notificationError();
       soundRef.current('miss');
+      // Dropping an egg in the middle of a streak is the bigger loss: it says so.
+      if (events.streakBroken >= STREAK_VISIBLE) {
+        const notice = { streak: events.streakBroken, key: Date.now() };
+        setBroken(notice);
+        setTimeout(
+          () => setBroken((current) => (current === notice ? null : current)),
+          BROKEN_NOTICE,
+        );
+      }
       setTimeout(() => {
         const ids = new Set(missed.map((s) => s.id));
         setSplashes((current) => current.filter((s) => !ids.has(s.id)));
@@ -201,7 +229,7 @@ export function usePlayScreen() {
     if (events.spedUp) soundRef.current('speedup');
 
     if (events.ended) {
-      finish(game.score);
+      finish(game.score, game.bestStreak);
       return;
     }
 
@@ -221,6 +249,8 @@ export function usePlayScreen() {
     setScore(0);
     setLives(STARTING_LIVES);
     setMultiplier(1);
+    setStreak(0);
+    setBroken(null);
     setResult(null);
     setCatches([]);
     setSplashes([]);
@@ -277,6 +307,8 @@ export function usePlayScreen() {
     score,
     lives,
     multiplier,
+    streak,
+    broken,
     best,
     ghostBeaten,
     difficulty,

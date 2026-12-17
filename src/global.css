@@ -22,26 +22,60 @@
 /* @newly:tokens:start — the lock_design step and the refine path rewrite EVERYTHING
  * between these markers. Hand-edits here are allowed but will be replaced on refine. */
 
-/* Brand accent (primary action color), per color scheme. OKLCH like HeroUI.
- * The scaffold default is Newly pink (the app icon's magenta) so the Welcome
- * screen is on-brand out of the box; lock_design replaces it with the app's own. */
+/* game.mobi — the egg catcher.
+ *
+ * Night field: an oxblood ground with an eggshell sprite and a wicker basket, lit by
+ * one yolk-amber accent. Dark is the app's home (it is what the original game chose and
+ * what keeps the white egg legible); light is the same game under a paper lamp, not an
+ * inversion. See design/DESIGN.md for the palette and why. */
 @layer theme {
   :root {
     @variant light {
-      --accent: oklch(0.66 0.26 325);
-      --accent-foreground: oklch(0.99 0 0);
+      --background: oklch(0.952 0.017 76); /* crate cream #F6EDDD */
+      --foreground: oklch(0.225 0.028 15); /* shell ink  #241417 */
+      --surface: oklch(0.991 0.008 82); /* eggshell    #FFFBF2 */
+      --surface-foreground: var(--foreground);
+      --surface-secondary: oklch(0.955 0.014 78);
+      --surface-tertiary: oklch(0.93 0.018 78);
+      --muted: oklch(0.505 0.032 10); /* #6E5A5D */
+      --accent: oklch(0.795 0.152 78); /* yolk      #F5B133 */
+      --accent-foreground: oklch(0.225 0.028 15);
+      --success: oklch(0.78 0.122 148); /* #7FD28F */
+      --success-foreground: var(--foreground);
+      --danger: oklch(0.635 0.176 28); /* #E4584E */
+      --danger-foreground: oklch(0.99 0 0);
+      --warning: oklch(0.828 0.098 92); /* wicker #D9C77E */
+      --warning-foreground: var(--foreground);
+      --border: oklch(0.885 0.022 74);
+      --field-background: var(--surface);
     }
     @variant dark {
-      --accent: oklch(0.72 0.22 325);
-      --accent-foreground: oklch(0.16 0 0);
+      --background: oklch(0.218 0.036 12); /* oxblood  #2B1418 */
+      --foreground: oklch(0.979 0.011 84); /* eggshell #FFFBF2 */
+      --surface: oklch(0.259 0.032 14);
+      --surface-foreground: var(--foreground);
+      --surface-secondary: oklch(0.292 0.032 14);
+      --surface-tertiary: oklch(0.33 0.034 14);
+      --muted: oklch(0.682 0.026 12); /* #A98C90 */
+      --accent: oklch(0.803 0.145 80); /* yolk */
+      --accent-foreground: oklch(0.218 0.036 12);
+      --success: oklch(0.79 0.12 148);
+      --success-foreground: oklch(0.218 0.036 12);
+      --danger: oklch(0.648 0.172 28);
+      --danger-foreground: oklch(0.979 0.011 84);
+      --warning: oklch(0.835 0.096 92);
+      --warning-foreground: oklch(0.218 0.036 12);
+      --border: oklch(0.36 0.03 14);
+      --field-background: var(--surface-secondary);
+      --surface-shadow: 0 0 0 0 transparent inset;
     }
   }
 }
 
-/* Base corner radius — the DENSITY dial's lever. Every rounded-* utility derives
- * from this (HeroUI: --radius-2xl = --radius * 2, etc.). Larger = softer/cozier. */
+/* Base corner radius — the DENSITY dial's lever. A game wants soft, whole objects
+ * (the basket bowl, the record card), so slightly rounder than the scaffold. */
 @theme {
-  --radius: 0.75rem;
+  --radius: 0.875rem;
 }
 /* @newly:tokens:end */
 

@@ -34,6 +34,11 @@ const RULES: { icon: keyof typeof Ionicons.glyphMap; title: string; body: string
     title: 'Golden eggs count three',
     body: 'Gold is worth three points and its catch blooms amber. Worth the reach.',
   },
+  {
+    icon: 'flame-outline',
+    title: 'Streaks pay more',
+    body: 'Catch eggs in a row without dropping one and the multiplier climbs — ×2 at three, up to ×5 at twelve. A single miss takes it all back to the start.',
+  },
 ];
 
 /**
