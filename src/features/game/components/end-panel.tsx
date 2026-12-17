@@ -56,7 +56,7 @@ export function EndPanel({ score, record, best, difficulty, onAgain, onDone }: E
         </Text>
         <Text className="font-rounded text-6xl font-bold text-foreground">{score}</Text>
         <Text className="text-sm text-muted">
-          {`${DIFFICULTIES[difficulty].label} · ${score === 1 ? '1 egg' : `${score} eggs`}`}
+          {`${DIFFICULTIES[difficulty].label} · ${score === 1 ? '1 point' : `${score} points`}`}
         </Text>
       </View>
 

@@ -39,6 +39,15 @@ const EGG_ASPECT = 549 / 512;
 /** Gravity, in arena-heights per second². Eggs reach their top speed almost at once. */
 const GRAVITY = 1.9;
 
+/**
+ * Units, all in px: an egg's `x`/`y` is its CENTRE, `vx` is a share of arena width per
+ * second, `vy` is px per second and positive is DOWN. Shelves are px too. Mixing a
+ * fraction into one of these (as an earlier draft did on `y`) sends eggs off the top of
+ * the screen, so keep every position in px.
+ */
+const eggHeight = (arena: Arena) => EGG_HEIGHT * arena.height;
+const eggWidth = (arena: Arena) => eggHeight(arena) * EGG_ASPECT;
+
 const emptyEvents = (): TickEvents => ({
   caught: [],
   splashes: [],
@@ -47,8 +56,16 @@ const emptyEvents = (): TickEvents => ({
   ended: false,
 });
 
-function createEgg(id: number, x: number, golden: boolean): Egg {
-  return { id, x, y: -0.08, vx: (Math.random() - 0.5) * 0.3, vy: 0, golden, scale: golden ? 0.9 : 1 };
+function createEgg(id: number, x: number, golden: boolean, above: number): Egg {
+  return {
+    id,
+    x,
+    y: -above,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: 0,
+    golden,
+    scale: golden ? 0.9 : 1,
+  };
 }
 
 /**
@@ -95,7 +112,7 @@ export class GameWorld {
     this.shelfTimer = 0.6;
     this.basketX = arena.width / 2;
     this.targetX = arena.width / 2;
-    this.world.eggs = [createEgg(this.nextID++, arena.width / 2, false)];
+    this.world.eggs = [createEgg(this.nextID++, arena.width / 2, false, eggHeight(arena))];
   }
 
   stop(): void {
@@ -144,21 +161,21 @@ export class GameWorld {
   }
 
   private updateEggs(dt: number, arena: Arena, events: TickEvents): void {
-    const height = EGG_HEIGHT * arena.height;
-    const width = height * EGG_ASPECT;
+    const height = eggHeight(arena);
+    const width = eggWidth(arena);
     const basketTop = BASKET_Y * arena.height;
     const basketHalf = this.basketHalfWidth(arena);
-    const spill = arena.height + height;
-    const topSpeed = (this.settings.speed * this.multiplier) / 0.94;
+    const floor = arena.height + height;
+    const topSpeed = ((this.settings.speed * this.multiplier) / 0.94) * arena.height;
 
     const kept: Egg[] = [];
 
     for (const egg of this.world.eggs) {
       const prevBottom = egg.y + height / 2;
       let x = egg.x + egg.vx * arena.width * dt;
-      let y = egg.y + egg.vy * arena.height * dt;
+      let vy = Math.min(topSpeed, egg.vy + GRAVITY * arena.height * dt);
+      let y = egg.y + vy * dt;
       let vx = egg.vx;
-      let vy = Math.max(-topSpeed, egg.vy - GRAVITY * dt);
 
       if (x - width / 2 < 0) {
         x = width / 2;
@@ -168,17 +185,17 @@ export class GameWorld {
         vx = -Math.abs(vx);
       }
 
-      const shelf = this.shelfUnder(egg, prevBottom, y, x, width, height);
+      const shelf = this.shelfUnder(prevBottom, y, x, width, height, vy);
       if (shelf) {
-        // Landed on a shelf: bounce up, lose sideways energy, and the shelf gives way.
+        // Landed on a shelf: bounce back up, lose sideways energy, and the shelf gives way.
         this.world.shelves = this.world.shelves.filter((s) => s.id !== shelf.id);
-        kept.push({ ...egg, x, y: shelf.y - height / 2 - 0.002, vx: vx * FRICTION, vy: -vy * BOUNCE });
+        kept.push({ ...egg, x, y: shelf.y - height / 2, vx: vx * FRICTION, vy: -Math.abs(vy) * BOUNCE });
         continue;
       }
 
       const bottom = y + height / 2;
       const overBasket = Math.abs(x - this.basketX) < basketHalf - width * 0.12;
-      const reachedBasket = bottom >= basketTop - height * 0.25 && prevBottom <= basketTop + height * 0.6;
+      const reachedBasket = bottom >= basketTop && prevBottom <= basketTop + height * 0.6;
 
       if (reachedBasket && overBasket) {
         const value = egg.golden ? GOLDEN_VALUE : 1;
@@ -194,7 +211,7 @@ export class GameWorld {
         continue;
       }
 
-      if (y - height / 2 > spill) {
+      if (bottom > floor) {
         this.lives -= 1;
         events.splashes.push({ id: this.nextID++, x });
         this.spawnTimer = SPAWN_GAP;
@@ -213,8 +230,15 @@ export class GameWorld {
   }
 
   /** A shelf whose top face the egg crossed downward this tick, with horizontal overlap. */
-  private shelfUnder(egg: Egg, prevBottom: number, y: number, x: number, width: number, height: number): Shelf | null {
-    if (egg.vy >= 0) return null;
+  private shelfUnder(
+    prevBottom: number,
+    y: number,
+    x: number,
+    width: number,
+    height: number,
+    vy: number,
+  ): Shelf | null {
+    if (vy <= 0) return null;
     const bottom = y + height / 2;
     return (
       this.world.shelves.find(
@@ -233,11 +257,11 @@ export class GameWorld {
     if (this.spawnTimer > 0) return;
     if (this.world.eggs.length >= MAX_EGGS) return;
 
-    const height = EGG_HEIGHT * arena.height;
-    const width = height * EGG_ASPECT;
+    const height = eggHeight(arena);
+    const width = eggWidth(arena);
     const golden = Math.random() < GOLDEN_CHANCE;
     const x = width + Math.random() * (arena.width - width * 2);
-    this.world.eggs = [...this.world.eggs, createEgg(this.nextID++, x, golden)];
+    this.world.eggs = [...this.world.eggs, createEgg(this.nextID++, x, golden, height)];
     this.spawnTimer = SPAWN_GAP;
   }
 }

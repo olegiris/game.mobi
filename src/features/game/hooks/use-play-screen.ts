@@ -109,7 +109,6 @@ export function usePlayScreen() {
     const game = world.current;
     if (!game) return;
     const { eggs, shelves } = game.world;
-    const { height } = arenaRef.current;
 
     eggSlots.forEach((slot, i) => {
       const egg = eggs[i];
@@ -118,7 +117,7 @@ export function usePlayScreen() {
         return;
       }
       slot.x.set(egg.x);
-      slot.y.set(egg.y * height);
+      slot.y.set(egg.y);
       slot.scale.set(egg.scale);
       slot.gold.set(egg.golden ? 1 : 0);
       slot.tilt.set(egg.vx * 14);
@@ -251,6 +250,10 @@ export function usePlayScreen() {
   const quit = () => {
     stopLoop();
     world.current = null;
+    // Clear the field's leftovers so the idle screen shows an empty field, not the
+    // half-fallen eggs of the run that just ended.
+    eggSlots.forEach((slot) => slot.opacity.set(0));
+    shelfSlots.forEach((slot) => slot.opacity.set(0));
     phaseRef.current = 'idle';
     setPhase('idle');
     setResult(null);
